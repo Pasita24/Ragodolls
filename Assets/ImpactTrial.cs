@@ -35,7 +35,7 @@ public sealed class ImpactTrial
         Elapsed = Mathf.Min(Duration, Elapsed + step);
         Speed = Segment.Body.linearVelocity.magnitude;
         PeakSpeed = Mathf.Max(PeakSpeed, Speed);
-        Angle = Segment.JointAngle;
+        if (Segment.Joint != null) Angle = Segment.JointAngle;
         PeakAngle = Mathf.Max(PeakAngle, Angle);
         DynamicCount = CountDynamic();
         if (!CanRecover || Recovery.HasValue || PeakAngle <= RecoveryAngle) return;

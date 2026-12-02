@@ -61,7 +61,6 @@ public static class RagdollLabBuilder
         lab.View.fieldOfView = 58;
         lab.View.nearClipPlane = .06f;
         lab.View.GetUniversalAdditionalCameraData().renderPostProcessing = true;
-        lab.Status = BuildHud();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -116,6 +115,7 @@ public static class RagdollLabBuilder
     {
         var root = new GameObject("Arquitectura modular").transform;
         var tile = Material("Pavimento", Hex(0x414F60));
+        var lightTile = Material("Pavimento claro", Hex(0x596C80));
         var pale = Material("Panel técnico", Hex(0xB5C3D0));
         var glass = Material("Vidrio azul", Hex(0x79CFDE));
         if (glass.GetFloat("_Surface") == 0)
@@ -139,13 +139,13 @@ public static class RagdollLabBuilder
         for (int x = -4; x <= 4; x++)
         for (int z = -6; z <= 3; z++)
             Block("Loseta", new Vector3(x * 1.86f, -.012f, z * 1.92f - .52f),
-                new Vector3(1.827f, .026f, 1.884f), (x + z) % 3 == 0 ? pale : tile);
-        Block("Muro posterior", new Vector3(0, 2.08f, 6), new Vector3(17, 4.16f, .28f), lab.Dark, true);
+                new Vector3(1.827f, .026f, 1.884f), (x + z) % 3 == 0 ? lightTile : tile);
+        Block("Muro posterior", new Vector3(0, 2.50f, 6), new Vector3(17, 5, .28f), lab.Dark, true);
         Block("Límite de acceso", new Vector3(0, .6f, -12.9f), new Vector3(17, 1.2f, .27f), lab.Dark, true);
         for (int x = -5; x <= 5; x++)
         {
             float center = x * 1.49f;
-            Block("Panel posterior", new Vector3(center, 2.1f, 5.80f), new Vector3(1.45f, 3.7f, .15f),
+            Block("Panel posterior", new Vector3(center, 2.5f, 5.80f), new Vector3(1.45f, 4.54f, .15f),
                 x % 3 == 0 ? pale : lab.Shell);
             Block("Ranura y zócalo", new Vector3(center, .46f, 5.68f), new Vector3(1.36f, .6f, .10f), lab.Dark);
         }
@@ -181,9 +181,9 @@ public static class RagdollLabBuilder
                 Block("Escalón de caída", new Vector3(x, .125f, 3.18f), new Vector3(2.62f, .25f, 1.04f), pale, true);
                 Block("Borde del escalón", new Vector3(x, .173f, 3.71f), new Vector3(2.54f, .065f, .035f), lab.Signals[0]);
             }
-            Block("Cabecera " + labels[i], new Vector3(x, 3.02f, 4.99f), new Vector3(3.75f, 1.11f, .22f), lab.Dark);
-            Block("Acento de cabecera", new Vector3(x, 3.57f, 4.865f), new Vector3(3.75f, .065f, .036f), lab.Signals[i]);
-            Sign(root, new Vector3(x, 3.11f, 4.863f), $"0{i + 1}  /  {labels[i]}", captions[i], lab.Accents[i].color, 370, 100);
+            Block("Cabecera " + labels[i], new Vector3(x, 3.63f, 4.99f), new Vector3(3.75f, 1.11f, .22f), lab.Dark);
+            Block("Acento de cabecera", new Vector3(x, 4.18f, 4.865f), new Vector3(3.75f, .065f, .036f), lab.Signals[i]);
+            Sign(root, new Vector3(x, 3.73f, 4.863f), $"0{i + 1}  /  {labels[i]}", captions[i], lab.Accents[i].color, 370, 100);
             var light = new GameObject("Luz " + labels[i]).AddComponent<Light>();
             light.transform.SetParent(root);
             light.transform.position = new Vector3(x, 3.55f, .99f);
@@ -199,7 +199,7 @@ public static class RagdollLabBuilder
             Block("Carril de comparativa", new Vector3(comparisonX, .258f, comparisonZ - 1.11f),
                 new Vector3(1.94f, .056f, .039f), lab.Signals[i]);
             lab.ComparisonStations[i] = Marker(root, "Ensayo " + labels[i], new Vector3(comparisonX, .33f, comparisonZ));
-            Sign(root, new Vector3(comparisonX, 2.50f, -3.62f), labels[i], "", lab.Accents[i].color, 205, 45);
+            Sign(root, new Vector3(comparisonX, 3.04f, -3.75f), labels[i], "", lab.Accents[i].color, 205, 45);
         }
         foreach (int side in new[] { -1, 1 })
         {
@@ -208,10 +208,11 @@ public static class RagdollLabBuilder
             Block("Barandal de vidrio", new Vector3(x, 2.01f, 3.91f), new Vector3(.09f, .055f, 2.15f), lab.Dark);
             Block("Plinto de vidrio", new Vector3(x, .095f, 3.91f), new Vector3(.14f, .19f, 2.2f), lab.Dark);
         }
-        Block("Terminal comparativo", new Vector3(0, .62f, -7.98f), new Vector3(.62f, 1.23f, .46f), lab.Dark, true);
-        Block("Pantalla terminal", new Vector3(0, 1.045f, -8.215f), new Vector3(.57f, .36f, .04f), lab.Dark);
-        Block("Indicador terminal", new Vector3(0, 1.23f, -8.24f), new Vector3(.58f, .036f, .04f), lab.Signals[1]);
-        Sign(root, new Vector3(0, 1.067f, -8.245f), "[ E ]", "", lab.Accents[1].color, 85, 55, .006f);
+        const float terminalX = 2.23f;
+        Block("Terminal comparativo", new Vector3(terminalX, .62f, -7.98f), new Vector3(.62f, 1.23f, .46f), lab.Dark, true);
+        Block("Pantalla terminal", new Vector3(terminalX, 1.045f, -8.215f), new Vector3(.57f, .36f, .04f), lab.Dark);
+        Block("Indicador terminal", new Vector3(terminalX, 1.23f, -8.24f), new Vector3(.58f, .036f, .04f), lab.Signals[1]);
+        Sign(root, new Vector3(terminalX, 1.067f, -8.245f), "[ E ]", "", lab.Accents[1].color, 85, 55, .006f);
         lab.ComparisonView = Marker(root, "Acceso comparativo", new Vector3(0, .02f, -10.90f));
     }
 
@@ -241,45 +242,4 @@ public static class RagdollLabBuilder
                 TextAnchor.MiddleCenter, Hex(0xE8EDF2));
     }
 
-    static Text BuildHud()
-    {
-        var canvas = new GameObject("HUD", typeof(Canvas), typeof(CanvasScaler)).GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        var scaler = canvas.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1280, 720);
-        var panel = new GameObject("Panel", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-        panel.transform.SetParent(canvas.transform, false);
-        panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0, 1);
-        panel.rectTransform.pivot = new Vector2(0, 1);
-        panel.rectTransform.anchoredPosition = new Vector2(20, -20);
-        panel.rectTransform.sizeDelta = new Vector2(715, 157);
-        panel.color = new Color(.035f, .055f, .075f, .94f);
-        panel.raycastTarget = false;
-        var status = Label(panel.transform, "Estado", "", new Vector2(14, -10), new Vector2(684, 123), 17, TextAnchor.UpperLeft);
-        Label(panel.transform, "Controles", "WASD / ratón / Espacio    Clic impulso    1–3 estación    R reinicio\nT cámara lenta    G juntas    H rigidez    +/− impulso    Esc cursor",
-            new Vector2(14, -113), new Vector2(685, 41), 15, TextAnchor.UpperLeft);
-        var cross = Label(canvas.transform, "Retícula", "+", Vector2.zero, new Vector2(32, 32), 26, TextAnchor.MiddleCenter);
-        cross.rectTransform.anchorMin = cross.rectTransform.anchorMax = new Vector2(.5f, .5f);
-        cross.rectTransform.pivot = new Vector2(.5f, .5f);
-        cross.rectTransform.anchoredPosition = Vector2.zero;
-        return status;
-    }
-
-    static Text Label(Transform parent, string name, string value, Vector2 position, Vector2 size, int fontSize, TextAnchor align)
-    {
-        var text = new GameObject(name, typeof(RectTransform), typeof(Text)).GetComponent<Text>();
-        text.transform.SetParent(parent, false);
-        text.rectTransform.anchorMin = text.rectTransform.anchorMax = new Vector2(0, 1);
-        text.rectTransform.pivot = new Vector2(0, 1);
-        text.rectTransform.anchoredPosition = position;
-        text.rectTransform.sizeDelta = size;
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = fontSize;
-        text.alignment = align;
-        text.color = Color.white;
-        text.text = value;
-        text.raycastTarget = false;
-        return text;
-    }
 }

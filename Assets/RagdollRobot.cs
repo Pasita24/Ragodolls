@@ -25,6 +25,8 @@ public sealed class RagdollRobot : MonoBehaviour
     public RagdollMethod Method { get; private set; }
     public static readonly string[] StiffnessNames = { "Débil", "Estable", "Rígida" };
     public static readonly Vector3[] Presets = { new(24, 3, 45), new(72, 7, 110), new(170, 13, 235) };
+    public static readonly string[] BreakNames = { "Irrompible", "Resistente", "Frágil" };
+    static readonly Vector2[] BreakLimits = { new(float.PositiveInfinity, float.PositiveInfinity), new(1050, 150), new(240, 32) };
     readonly bool[] automaticArms = { true, true };
 
     public static RagdollRobot Create(Vector3 origin, RagdollMethod method, Material accent, Material shell, Material dark,
@@ -235,6 +237,17 @@ public sealed class RagdollRobot : MonoBehaviour
     {
         foreach (var part in Segments)
             part.Body.mass = part.BaseMass * scale;
+    }
+
+    public void SetBreakMode(int mode)
+    {
+        if (Method != RagdollMethod.Passive) return;
+        foreach (var part in Segments)
+        {
+            if (part.Joint == null) continue;
+            part.Joint.breakForce = BreakLimits[mode].x;
+            part.Joint.breakTorque = BreakLimits[mode].y;
+        }
     }
 
     public void SetDrive(Vector3 settings, bool enabled)

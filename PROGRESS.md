@@ -1,5 +1,7 @@
 # Progreso
 
+## Versión Lite original
+
 - Fase 1 implementada. Constructor físico, activación pasiva, escenario, jugador y raycast en `Assets/RagdollRobot.cs`, `Assets/RagdollLab.cs` y `Assets/Editor/RagdollLabBuilder.cs`.
 - Fase 2 implementada. Activación del brazo impactado y reinicio por reconstrucción.
 - Fase 3 implementada. Motores de rotación con pelvis fija, límites de giro y tres rigideces.
@@ -12,6 +14,10 @@
 ## Fase 2 · Arte y experiencia educativa
 
 - A completada. Copia verificada en `Backups/RagdollLab-Lite.zip`. La escena regenerada compila y conserva los materiales anteriores. Arquitectura, bancos equivalentes, variantes de robots y perfil URP nuevos.
-- Última prueba. Generación en Unity 6000.0.83f1 con salida 0. Inspección de referencias y escena guardada.
-- Pendientes. Experimentos, interfaz, efectos y prueba integrada en Play Mode.
-- Siguiente acción. Conectar las regiones, los motores y el ensayo comparativo.
+- B completada. Masa proporcional, cinco regiones, controles de motor y ensayo simultáneo implementados en `RagdollRobot.cs`, `RagdollLab.cs` e `ImpactTrial.cs`.
+- C completada. HUD de jugador y presentación con datos físicos, panel de regiones, tabla comparativa y Physics Vision en `LabHud.cs` y `LabVision.cs`.
+- D completada. Modelo, retroceso y vibración regulable, destello, trazo, onda, chispas y audio sintetizado en `ImpulseFeedback.cs`.
+- E completada. Encuadre ajustado y revisado a 1920×1080. Ruptura física real en Passive y reconstrucción de sus juntas. `README.md` y `PRESENTATION.md` actualizados.
+- Última prueba. Unity 6000.0.83f1 compiló y ejecutó la escena en Play Mode. El comparativo dio 11/2/10 cuerpos dinámicos. Active débil/estable/rígido/sin motor alcanzó 24,9°/11,1°/7,2°/65,6° de desviación máxima, con retornos de 0,68/0,46/0,28 s para los tres presets. El impacto de 45 N·s en Frágil redujo las juntas de 10 a 4, mantuvo los cuerpos dinámicos y el reinicio restauró las 10. También se validaron el HUD, los 33 contornos, las 30 conexiones, el vector, los efectos y los datos de audio.
+- Pendientes de revisión manual. Teclado, ratón y escucha del audio. La inyección de teclado en modo batch no llegó al dispositivo de la prueba. El retorno visual de una pose fantasma se omitió.
+- Siguiente acción. Abrir RagdollLab y pulsar Play. Pulsa 4 y E para ejecutar la comparativa.
