@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 
 public enum RagdollMethod { Passive, Partial, Active }
 public enum RobotRegion { LeftArm, RightArm, Head, LeftLeg, RightLeg, Fixed }
@@ -29,39 +28,32 @@ public sealed class RagdollRobot : MonoBehaviour
     static readonly Vector2[] BreakLimits = { new(float.PositiveInfinity, float.PositiveInfinity), new(1050, 150), new(240, 32) };
     readonly bool[] automaticArms = { true, true };
 
-    public static RagdollRobot Create(Vector3 origin, RagdollMethod method, Material accent, Material shell, Material dark,
-        Material signal = null)
+    public static RagdollRobot Create(Vector3 origin, RagdollMethod method, Material color, Material joints)
     {
         var root = new GameObject(method + " Ragdoll");
         root.transform.position = origin;
         var robot = root.AddComponent<RagdollRobot>();
         robot.Method = method;
-        var hip = robot.Add("Pelvis", new Vector3(0, .98f, 0), new Vector3(.54f, .25f, .34f), 5, accent);
-        var torso = robot.Add("Torso", new Vector3(0, 1.42f, 0), new Vector3(.67f, .49f, .35f), 7, shell,
+        var hip = robot.Add("Pelvis", new Vector3(0, .98f, 0), new Vector3(.54f, .25f, .34f), 5);
+        var torso = robot.Add("Torso", new Vector3(0, 1.42f, 0), new Vector3(.67f, .49f, .35f), 7,
             hip, new Vector3(0, 1.115f, 0), 25, 22);
-        var head = robot.Add("Cabeza", new Vector3(0, 1.92f, 0), new Vector3(.39f, .37f, .36f), 2.5f, shell,
+        robot.Add("Cabeza", new Vector3(0, 1.92f, 0), new Vector3(.39f, .37f, .36f), 2.5f,
             torso, new Vector3(0, 1.715f, 0), 32, 27, RobotRegion.Head);
-        Detail(head.Body.transform, "Visor", new Vector3(0, .025f, -.174f), new Vector3(.34f, .157f, .058f), dark, PrimitiveType.Sphere);
-        signal ??= accent;
-        foreach (int side in new[] { -1, 1 })
-            Detail(head.Body.transform, "Óptica", new Vector3(side * .072f, .035f, -.204f),
-                new Vector3(.055f, .035f, .017f), signal, PrimitiveType.Sphere);
         foreach (int side in new[] { -1, 1 })
         {
             string label = side < 0 ? " izq." : " der.";
             var arm = side < 0 ? RobotRegion.LeftArm : RobotRegion.RightArm;
             var leg = side < 0 ? RobotRegion.LeftLeg : RobotRegion.RightLeg;
             var upper = robot.Add("Brazo" + label, new Vector3(side * .465f, 1.46f, 0),
-                new Vector3(.19f, .35f, .22f), 2.2f, accent, torso, new Vector3(side * .385f, 1.64f, 0), 60, 55, arm, side * 14);
+                new Vector3(.19f, .35f, .22f), 2.2f, torso, new Vector3(side * .385f, 1.64f, 0), 60, 55, arm, side * 14);
             robot.Add("Antebrazo" + label, new Vector3(side * .553f, 1.087f, 0),
-                new Vector3(.17f, .32f, .19f), 1.6f, shell, upper, new Vector3(side * .511f, 1.272f, 0), 62, 15, arm, side * 13);
+                new Vector3(.17f, .32f, .19f), 1.6f, upper, new Vector3(side * .511f, 1.272f, 0), 62, 15, arm, side * 13);
             var thigh = robot.Add("Muslo" + label, new Vector3(side * .161f, .654f, 0),
-                new Vector3(.225f, .37f, .26f), 3.2f, shell, hip, new Vector3(side * .153f, .851f, 0), 44, 30, leg);
-            var shin = robot.Add("Pierna" + label, new Vector3(side * .165f, .231f, 0),
-                new Vector3(.20f, .415f, .235f), 2.5f, accent, thigh, new Vector3(side * .163f, .449f, 0), 55, 13, leg);
-            Detail(shin.Body.transform, "Bota", new Vector3(0, -.156f, -.028f), new Vector3(.201f, .102f, .25f), dark);
+                new Vector3(.225f, .37f, .26f), 3.2f, hip, new Vector3(side * .153f, .851f, 0), 44, 30, leg);
+            robot.Add("Pierna" + label, new Vector3(side * .165f, .231f, 0),
+                new Vector3(.20f, .415f, .235f), 2.5f, thigh, new Vector3(side * .163f, .449f, 0), 55, 13, leg);
         }
-        robot.AddArmor(accent, dark, signal);
+        MannequinVisuals.Attach(robot, color, joints);
         if (method == RagdollMethod.Active)
         {
             robot.SetDrive(Presets[1], true);
@@ -72,7 +64,7 @@ public sealed class RagdollRobot : MonoBehaviour
         return robot;
     }
 
-    Segment Add(string label, Vector3 center, Vector3 size, float mass, Material material,
+    Segment Add(string label, Vector3 center, Vector3 size, float mass,
         Segment parent = null, Vector3 pivot = default, float twist = 0, float swing = 0,
         RobotRegion region = RobotRegion.Fixed, float lean = 0)
     {
@@ -88,8 +80,6 @@ public sealed class RagdollRobot : MonoBehaviour
         body.interpolation = RigidbodyInterpolation.Interpolate;
         body.solverIterations = 16;
         body.solverVelocityIterations = 8;
-        Detail(obj.transform, "Carcasa", Vector3.zero, size * 1.03f, material, PrimitiveType.Sphere);
-        Detail(obj.transform, "Bastidor", Vector3.zero, size * .77f, material);
         var segment = new Segment
         {
             Body = body, Parent = parent, Region = region, BaseMass = mass,
@@ -136,48 +126,6 @@ public sealed class RagdollRobot : MonoBehaviour
     }
 
     static SoftJointLimit Limit(float angle) => new() { limit = angle };
-
-    static GameObject Detail(Transform parent, string label, Vector3 center, Vector3 size, Material material,
-        PrimitiveType shape = PrimitiveType.Cube)
-        => LabGeometry.Primitive(parent, label, shape, center, size, material);
-
-    void AddArmor(Material accent, Material dark, Material signal)
-    {
-        foreach (var part in Segments)
-        {
-            var parent = part.Body.transform;
-            Vector3 size = parent.GetComponent<BoxCollider>().size;
-            if (part.Body.name == "Cabeza")
-            {
-                Detail(parent, "Corona", new Vector3(0, size.y * .30f, -.025f),
-                    new Vector3(size.x * .89f, .11f, .25f), accent, PrimitiveType.Sphere);
-            }
-            else
-            {
-                Detail(parent, "Placa de armadura", new Vector3(0, 0, -size.z * .46f),
-                    new Vector3(size.x * .67f, size.y * .46f, .042f), accent);
-                Detail(parent, "Indicador", new Vector3(0, -size.y * .13f, -size.z * .46f - .024f),
-                    new Vector3(size.x * .44f, .013f, .012f), signal);
-            }
-            if (part.Joint != null)
-            {
-                var bearing = Detail(parent, "Cojinete", part.Joint.anchor, new Vector3(.145f, .091f, .145f),
-                    dark, PrimitiveType.Cylinder);
-                bearing.transform.localRotation = Quaternion.Euler(90, 0, 0);
-                Detail(parent, "Eje", part.Joint.anchor + Vector3.back * .098f, Vector3.one * .061f, signal, PrimitiveType.Sphere);
-            }
-        }
-
-        var torso = Segments[1].Body.transform;
-        var badge = new GameObject("Número de serie", typeof(RectTransform), typeof(Canvas));
-        badge.transform.SetParent(torso, false);
-        badge.transform.localPosition = new Vector3(0, .025f, -.189f);
-        badge.transform.localScale = Vector3.one * .002f;
-        badge.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-        ((RectTransform)badge.transform).sizeDelta = new Vector2(160, 42);
-        LabUI.Label(badge.transform, "R-0" + (1 + (int)Method), new Vector2(160, 42), Vector2.zero,
-            32, TextAnchor.MiddleCenter, new Color(.07f, .10f, .14f), true);
-    }
 
     static void Activate(Segment segment)
     {

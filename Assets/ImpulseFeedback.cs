@@ -24,9 +24,7 @@ public sealed class ImpulseFeedback
     Vector3 bitangent;
     float firedAt = -10;
     float impactAt = -10;
-    bool visible = true;
-
-    public ImpulseFeedback(Transform camera, Transform parent, Material shell, Material metal, Material light, Material line)
+    public ImpulseFeedback(Transform camera, Transform parent, Material metal, Material light, Material line)
     {
         this.camera = camera;
         cameraRest = camera.localPosition;
@@ -36,22 +34,8 @@ public sealed class ImpulseFeedback
         gun.localScale = Vector3.one * .73f;
         gun.localRotation = Quaternion.Euler(-3, -7, 2);
 
-        void Piece(string title, Vector3 pos, Vector3 size, Material mat, PrimitiveType primitive = PrimitiveType.Cube) =>
-            LabGeometry.Primitive(gun, title, primitive, pos, size, mat);
-        Piece("Chasis", new Vector3(0, .01f, .11f), new Vector3(.21f, .147f, .53f), metal);
-        Piece("Cubierta", new Vector3(0, .058f, .068f), new Vector3(.235f, .085f, .43f), shell);
-        Piece("Cámara de pulso", new Vector3(0, -.005f, .45f), new Vector3(.17f, .135f, .30f), shell);
-        Piece("Empuñadura", new Vector3(0, -.10f, -.04f), new Vector3(.12f, .21f, .14f), metal);
-        foreach (float side in new[] { -.10f, .10f })
-        {
-            Piece("Carril", new Vector3(side, .025f, .18f), new Vector3(.018f, .034f, .40f), light);
-            Piece("Aleta", new Vector3(side, .037f, .392f), new Vector3(.038f, .095f, .19f), metal);
-        }
-        for (int i = 0; i < 3; i++)
-            Piece("Indicador de carga", new Vector3((i - 1) * .052f, .109f, -.065f), new Vector3(.035f, .017f, .12f), light);
-        var collar = LabGeometry.Primitive(gun, "Collar del emisor", PrimitiveType.Cylinder,
-            new Vector3(0, 0, .595f), new Vector3(.139f, .045f, .139f), metal);
-        collar.transform.localRotation = Quaternion.Euler(90, 0, 0);
+        LabGeometry.Primitive(gun, "Cubo del arma", PrimitiveType.Cube,
+            new Vector3(0, 0, .209f), new Vector3(.17f, .13f, .86f), metal);
         muzzle = new GameObject("Boca del emisor").transform;
         muzzle.SetParent(gun, false);
         muzzle.localPosition = new Vector3(0, 0, .655f);
@@ -73,13 +57,6 @@ public sealed class ImpulseFeedback
         audio.spatialBlend = 0;
         pulse = Synthesize("Pulso sintetizado", .14f, 760, 145, .20f, 13);
         clang = Synthesize("Impacto sintetizado", .11f, 1240, 360, .57f, 47);
-    }
-
-    public void ShowGun(bool show)
-    {
-        visible = show;
-        gun.gameObject.SetActive(show);
-        if (!show) camera.localPosition = cameraRest;
     }
 
     public void Fire(Vector3 endpoint, bool hit, Vector3 surfaceNormal)
@@ -104,8 +81,6 @@ public sealed class ImpulseFeedback
         audio.PlayOneShot(clang, .42f);
     }
 
-    public void SignalTrial() => audio.PlayOneShot(pulse, .65f);
-
     public void Reset()
     {
         firedAt = impactAt = -10;
@@ -116,14 +91,11 @@ public sealed class ImpulseFeedback
     {
         float shotAge = now - firedAt;
         float recoil = Mathf.Max(0, 1 - shotAge / .21f);
-        if (visible)
-        {
-            gun.localPosition = gunRest + new Vector3(0, -.021f * recoil, -.096f * recoil);
-            gun.localRotation = Quaternion.Euler(-3 - 8 * recoil, -7, 2);
-            camera.localPosition = cameraRest + new Vector3(Mathf.Sin(shotAge * 79), Mathf.Sin(shotAge * 99), 0) *
-                (shake * recoil);
-        }
-        bool burst = visible && shotAge < .06f;
+        gun.localPosition = gunRest + new Vector3(0, -.021f * recoil, -.096f * recoil);
+        gun.localRotation = Quaternion.Euler(-3 - 8 * recoil, -7, 2);
+        camera.localPosition = cameraRest + new Vector3(Mathf.Sin(shotAge * 79), Mathf.Sin(shotAge * 99), 0) *
+            (shake * recoil);
+        bool burst = shotAge < .06f;
         flash.gameObject.SetActive(burst);
         lamp.enabled = burst;
         if (burst)
@@ -131,7 +103,7 @@ public sealed class ImpulseFeedback
             flash.localScale = Vector3.one * Mathf.Lerp(.035f, .145f, recoil);
             lamp.intensity = 2.3f * recoil;
         }
-        trace.enabled = visible && shotAge < .13f;
+        trace.enabled = shotAge < .13f;
         if (trace.enabled)
             LabVision.Tint(trace, WithAlpha(energy, 1 - shotAge / .13f));
 

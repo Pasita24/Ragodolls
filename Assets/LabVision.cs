@@ -10,15 +10,15 @@ public sealed class LabVision
 
     readonly Material material;
     readonly List<(RagdollRobot.Segment segment, BoxCollider collider, LineRenderer box, LineRenderer joint)> bodies = new();
-    readonly (LineRenderer marker, LineRenderer arrow)[] impacts = new (LineRenderer, LineRenderer)[3];
-    readonly bool[] recorded = new bool[3];
+    readonly LineRenderer marker;
+    readonly LineRenderer arrow;
+    bool recorded;
 
     public LabVision(Transform parent, Material material)
     {
         this.material = material;
-        for (int i = 0; i < impacts.Length; i++)
-            impacts[i] = (Line(parent, material, "Punto de impacto", .025f, 5),
-                Line(parent, material, "Vector de impulso", .027f, 5));
+        marker = Line(parent, material, "Punto de impacto", .025f, 5);
+        arrow = Line(parent, material, "Vector de impulso", .027f, 5);
     }
 
     public void Register(RagdollRobot robot)
@@ -34,16 +34,15 @@ public sealed class LabVision
     public void Clear()
     {
         bodies.Clear();
-        for (int i = 0; i < impacts.Length; i++) recorded[i] = false;
+        recorded = false;
     }
 
-    public void Record(int index, Vector3 point, Vector3 impulse)
+    public void Record(Vector3 point, Vector3 impulse)
     {
         Vector3 direction = impulse.normalized;
         Vector3 side = Vector3.Cross(direction, Vector3.up).normalized;
         if (side.sqrMagnitude < .001f) side = Vector3.right;
         Vector3 up = Vector3.Cross(side, direction);
-        var (marker, arrow) = impacts[index];
         point -= direction * .02f;
         marker.SetPosition(0, point + up * .074f);
         marker.SetPosition(1, point + side * .074f);
@@ -59,13 +58,12 @@ public sealed class LabVision
         arrow.SetPosition(3, tip);
         arrow.SetPosition(4, baseArrow - .10f * side);
         Tint(arrow, Dynamic);
-        recorded[index] = true;
+        recorded = true;
     }
 
     public void Draw(bool visible)
     {
-        for (int i = 0; i < impacts.Length; i++)
-            impacts[i].marker.enabled = impacts[i].arrow.enabled = visible && recorded[i];
+        marker.enabled = arrow.enabled = visible && recorded;
         foreach (var (segment, collider, box, jointLine) in bodies)
         {
             box.enabled = visible;
