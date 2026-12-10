@@ -1,0 +1,92 @@
+using UnityEngine;
+
+namespace LumenariArena
+{
+    [DisallowMultipleComponent]
+    public sealed class LumenariThirdPersonCamera : MonoBehaviour
+    {
+        [SerializeField] private Transform target;
+        [SerializeField] private Transform player;
+        [SerializeField] private float distance = 4.4f;
+        [SerializeField] private float shoulderOffset = .62f;
+        [SerializeField] private float aimDistance = 3.15f;
+        [SerializeField] private float aimShoulderOffset = .85f;
+        [SerializeField] private float sensitivity = .15f;
+        [SerializeField] private float minPitch = -25f;
+        [SerializeField] private float maxPitch = 55f;
+        [SerializeField] private float followTime = .08f;
+        [SerializeField] private float collisionRadius = .24f;
+        [SerializeField] private LayerMask obstacleMask = Physics.DefaultRaycastLayers;
+
+        private readonly RaycastHit[] hits = new RaycastHit[24];
+        private Vector3 pivot;
+        private Vector3 followVelocity;
+        private float yaw;
+        private float pitch;
+        private float armLength;
+        private float framing;
+        private bool aiming;
+
+        public float Yaw => yaw;
+        public Vector3 HorizontalForward => Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+
+        public void Configure(Transform cameraTarget, Transform playerRoot)
+        {
+            target = cameraTarget;
+            player = playerRoot;
+            ResetView(player.eulerAngles.y);
+        }
+
+        public void Orbit(Vector2 mouseDelta, bool isAiming)
+        {
+            yaw = Mathf.Repeat(yaw + mouseDelta.x * sensitivity, 360f);
+            pitch = Mathf.Clamp(pitch - mouseDelta.y * sensitivity, minPitch, maxPitch);
+            aiming = isAiming;
+        }
+
+        public void ResetView(float heading)
+        {
+            yaw = heading;
+            pitch = 12f;
+            aiming = false;
+            framing = 0f;
+            pivot = target.position;
+            followVelocity = Vector3.zero;
+            armLength = Mathf.Infinity;
+            PlaceCamera(0f);
+        }
+
+        private void LateUpdate()
+        {
+            if (!target)
+                return;
+
+            float dt = Time.deltaTime;
+            pivot = Vector3.SmoothDamp(pivot, target.position, ref followVelocity, followTime, Mathf.Infinity, dt);
+            framing = Mathf.MoveTowards(framing, aiming ? 1f : 0f, dt * 5f);
+            PlaceCamera(dt);
+        }
+
+        private void PlaceCamera(float dt)
+        {
+            var rotation = Quaternion.Euler(pitch, yaw, 0);
+            float back = Mathf.Lerp(distance, aimDistance, framing);
+            float side = Mathf.Lerp(shoulderOffset, aimShoulderOffset, framing);
+            Vector3 offset = rotation * new Vector3(side, 0, -back);
+            Vector3 ray = offset.normalized;
+            float allowed = offset.magnitude;
+            int count = Physics.SphereCastNonAlloc(pivot, collisionRadius, ray, hits, allowed, obstacleMask,
+                QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (hits[i].collider.transform.IsChildOf(player))
+                    continue;
+                allowed = Mathf.Min(allowed, Mathf.Max(0f, hits[i].distance - .06f));
+            }
+
+            // Entra de inmediato y suaviza la salida de la colisión.
+            armLength = armLength >= allowed ? allowed : Mathf.MoveTowards(armLength, allowed, dt * 8f);
+            transform.SetPositionAndRotation(pivot + ray * armLength, rotation);
+        }
+    }
+}
