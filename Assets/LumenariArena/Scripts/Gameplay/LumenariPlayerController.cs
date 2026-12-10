@@ -5,7 +5,7 @@ namespace LumenariArena
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterController))]
-    public sealed class LumenariPlayerController : MonoBehaviour
+    public sealed partial class LumenariPlayerController : MonoBehaviour
     {
         [SerializeField] private CharacterController controller;
         [SerializeField] private Animator animator;
@@ -59,7 +59,7 @@ namespace LumenariArena
             spawnRotation = transform.rotation;
             input = new InputActionMap("Lumenari Ground");
             move = input.AddAction("Move", InputActionType.Value);
-            move.AddCompositeBinding("2DVector(mode=2)")
+            move.AddCompositeBinding("2DVector")
                 .With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
                 .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
             look = input.AddAction("Look", InputActionType.PassThrough, "<Mouse>/delta");
@@ -70,6 +70,7 @@ namespace LumenariArena
             die = input.AddAction("Die", InputActionType.Button, "<Keyboard>/k");
             reset = input.AddAction("Reset", InputActionType.Button, "<Keyboard>/r");
             releaseCursor = input.AddAction("ReleaseCursor", InputActionType.Button, "<Keyboard>/escape");
+            BindFlight();
         }
 
         private void OnEnable()
@@ -100,7 +101,7 @@ namespace LumenariArena
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused)
+            if (!focused && !Application.isBatchMode)
                 SetCursor(false);
         }
 
@@ -131,27 +132,31 @@ namespace LumenariArena
                 Die();
 
             UpdateAttackState();
-            if (attackPressed && !dead && !attacking && IsGrounded)
+            ReadFlightMode();
+            if (attackPressed && !dead && !attacking && Mode == MovementMode.Grounded && IsGrounded)
                 StartAttack(cameraYaw);
 
-            Vector2 direction = captured && !aiming && !attacking && !dead
+            Vector2 direction = captured && (!aiming || Airborne) && !attacking && !dead
                 ? Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f)
                 : Vector2.zero;
             float dt = Time.deltaTime;
-            Move(direction, cameraYaw, run.IsPressed(), dt);
+            if (Airborne)
+                MoveAir(direction, cameraYaw, run.IsPressed(), dt);
+            else
+                MoveGround(direction, cameraYaw, run.IsPressed(), dt);
             if (attacking)
                 Face(attackYaw, dt);
-            else if (aiming && !dead)
+            else if ((aiming || Airborne) && !dead)
                 Face(cameraYaw, dt);
             else if (!dead && requestedVelocity.sqrMagnitude > .025f)
                 Face(Mathf.Atan2(requestedVelocity.x, requestedVelocity.z) * Mathf.Rad2Deg, dt);
 
-            animator.SetFloat(Speed, dead || attacking ? 0f : ActualSpeed, speedDampTime, dt);
+            animator.SetFloat(Speed, dead || attacking || Airborne ? 0f : ActualSpeed, speedDampTime, dt);
             if (transform.position.y < fallResetHeight)
                 ResetPlayer();
         }
 
-        private void Move(Vector2 inputDirection, float cameraYaw, bool sprinting, float dt)
+        private void MoveGround(Vector2 inputDirection, float cameraYaw, bool sprinting, float dt)
         {
             var inputVector = new Vector3(inputDirection.x, 0, inputDirection.y);
             Vector3 target = Quaternion.Euler(0, cameraYaw, 0) * inputVector * (sprinting ? runSpeed : walkSpeed);
@@ -159,11 +164,7 @@ namespace LumenariArena
             requestedVelocity = Vector3.MoveTowards(requestedVelocity, target, change * dt);
             verticalVelocity = IsGrounded && verticalVelocity <= 0f ? -2f : verticalVelocity - gravity * dt;
 
-            Vector3 before = transform.position;
-            CollisionFlags contacts = controller.Move((requestedVelocity + Vector3.up * verticalVelocity) * dt);
-            IsGrounded = (contacts & CollisionFlags.Below) != 0;
-            Vector3 displacement = Vector3.ProjectOnPlane(transform.position - before, Vector3.up);
-            ActualSpeed = dt > 0f ? displacement.magnitude / dt : 0f;
+            MoveController((requestedVelocity + Vector3.up * verticalVelocity) * dt, dt);
         }
 
         private void Face(float heading, float dt)
@@ -202,6 +203,7 @@ namespace LumenariArena
         private void Die()
         {
             dead = true;
+            Mode = MovementMode.Dead;
             attacking = false;
             attackEntered = false;
             requestedVelocity = Vector3.zero;
@@ -216,6 +218,7 @@ namespace LumenariArena
             controller.enabled = false;
             transform.SetPositionAndRotation(spawnPosition, spawnRotation);
             controller.enabled = true;
+            ResetFlight();
             requestedVelocity = Vector3.zero;
             verticalVelocity = 0f;
             yawVelocity = 0f;

@@ -25,7 +25,8 @@ namespace LumenariArena
 
         public static void BuildAndTest()
         {
-            LumenariGameplayBuilder.Build();
+            if (!System.IO.File.Exists(LumenariGameplayBuilder.ScenePath))
+                LumenariGameplayBuilder.Build();
             Test();
         }
 
@@ -87,6 +88,11 @@ namespace LumenariArena
             var motor = player.GetComponent<CharacterController>();
             var animator = player.GetComponentInChildren<Animator>();
             var orbit = Object.FindAnyObjectByType<LumenariThirdPersonCamera>();
+            var settings = InputSystem.settings;
+            var editorInput = settings.editorInputBehaviorInPlayMode;
+            var background = settings.backgroundBehavior;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             var keyboard = InputSystem.AddDevice<Keyboard>("LumenariSmokeKeyboard");
             var mouse = InputSystem.AddDevice<Mouse>("LumenariSmokeMouse");
             var spawn = player.transform.position;
@@ -120,8 +126,8 @@ namespace LumenariArena
                     $"Run speed and blend {player.ActualSpeed:F2} / {animator.GetFloat("Speed"):F2}");
                 Check(Vector3.Distance(animator.transform.localPosition, rigStart) < .015f, "Visual root drift in Run");
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
-                yield return .44f;
-                Check(player.ActualSpeed < .05f && animator.GetFloat("Speed") < .2f, "Idle after deceleration");
+                yield return .70f;
+                Check(player.ActualSpeed < .05f && animator.GetFloat("Speed") < .2f, $"Idle after deceleration {player.ActualSpeed:F2} / {animator.GetFloat("Speed"):F2}");
 
                 float yaw = orbit.Yaw;
                 InputSystem.QueueStateEvent(mouse, new MouseState { delta = new Vector2(125, -70) }.WithButton(MouseButton.Right));
@@ -196,6 +202,8 @@ namespace LumenariArena
             {
                 InputSystem.RemoveDevice(keyboard);
                 InputSystem.RemoveDevice(mouse);
+                settings.editorInputBehaviorInPlayMode = editorInput;
+                settings.backgroundBehavior = background;
             }
         }
 

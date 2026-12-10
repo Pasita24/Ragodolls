@@ -1,0 +1,131 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace LumenariArena
+{
+    public sealed partial class LumenariPlayerController
+    {
+        public enum MovementMode { Grounded, Takeoff, Flying, Landing, Dead }
+
+        [Header("Flight")]
+        [SerializeField] private bool enableFlight;
+        [SerializeField, Min(.1f)] private float flightSpeed = 7f;
+        [SerializeField, Min(.1f)] private float fastFlightSpeed = 11f;
+        [SerializeField, Min(.1f)] private float ascendSpeed = 4f;
+        [SerializeField, Min(.1f)] private float descendSpeed = 5f;
+        [SerializeField, Min(.1f)] private float flightAcceleration = 12f;
+        [SerializeField, Min(.1f)] private float flightDeceleration = 16f;
+        [SerializeField] private bool limitFlightHeight = true;
+        [SerializeField, Min(1f)] private float maximumFlightHeight = 15f;
+
+        private InputAction toggleFlight, ascend, descend;
+        private float takeoffTime, groundStepOffset;
+        public MovementMode Mode { get; private set; }
+        public Vector3 ActualVelocity { get; private set; }
+        private bool Airborne => Mode == MovementMode.Takeoff || Mode == MovementMode.Flying || Mode == MovementMode.Landing;
+
+        public void EnableFlight(bool enabled)
+        {
+            enableFlight = enabled;
+        }
+
+        private void BindFlight()
+        {
+            groundStepOffset = controller.stepOffset;
+            toggleFlight = input.AddAction("ToggleFlight", InputActionType.Button, "<Keyboard>/f");
+            ascend = input.AddAction("Ascend", InputActionType.Button, "<Keyboard>/space");
+            descend = input.AddAction("Descend", InputActionType.Button, "<Keyboard>/leftCtrl");
+            descend.AddBinding("<Keyboard>/rightCtrl");
+        }
+
+        private void ReadFlightMode()
+        {
+            if (!enableFlight || !captured || Mode == MovementMode.Dead || attacking)
+                return;
+
+            bool toggle = toggleFlight.WasPressedThisFrame();
+            if ((toggle || ascend.WasPressedThisFrame()) && Mode == MovementMode.Grounded && IsGrounded)
+            {
+                Mode = MovementMode.Takeoff;
+                controller.stepOffset = 0;
+                takeoffTime = 0f;
+                verticalVelocity = 0f;
+                return;
+            }
+            if (toggle && (Mode == MovementMode.Flying || Mode == MovementMode.Takeoff))
+                Mode = MovementMode.Landing;
+            else if (toggle && Mode == MovementMode.Landing)
+                Mode = MovementMode.Flying;
+        }
+
+        private void MoveAir(Vector2 direction, float cameraYaw, bool sprinting, float dt)
+        {
+            var orientation = Quaternion.Euler(0, cameraYaw, 0);
+            Vector3 forward = orbitCamera ? orbitCamera.ViewForward : orientation * Vector3.forward;
+            var right = orientation * Vector3.right;
+            float speed = sprinting ? fastFlightSpeed : flightSpeed;
+            float vertical = captured && !attacking ? (ascend.IsPressed() ? 1f : 0f) - (descend.IsPressed() ? 1f : 0f) : 0f;
+            Vector3 target = Vector3.ClampMagnitude((forward * direction.y + right * direction.x) * speed +
+                Vector3.up * (vertical * (vertical < 0 ? descendSpeed : ascendSpeed)), speed);
+
+            if (Mode == MovementMode.Takeoff)
+            {
+                takeoffTime += dt;
+                target = Vector3.up * (ascendSpeed * .75f);
+                if (takeoffTime >= .48f && !IsGrounded)
+                    Mode = MovementMode.Flying;
+            }
+            else if (Mode == MovementMode.Landing)
+                target = Vector3.down * descendSpeed;
+            else if (attacking)
+            {
+                // Suspensión durante el ataque, con frenado horizontal.
+                requestedVelocity.y = 0f;
+                target = Vector3.zero;
+            }
+
+            float rate = target.sqrMagnitude < requestedVelocity.sqrMagnitude ? flightDeceleration : flightAcceleration;
+            requestedVelocity = Vector3.MoveTowards(requestedVelocity, target, rate * dt);
+            Vector3 displacement = requestedVelocity * dt;
+            if (limitFlightHeight && displacement.y > 0)
+                displacement.y = Mathf.Min(displacement.y, Mathf.Max(0, spawnPosition.y + maximumFlightHeight - transform.position.y));
+
+            CollisionFlags flags = MoveController(displacement, dt);
+            if (((flags & CollisionFlags.Above) != 0 || displacement.y < requestedVelocity.y * dt) && requestedVelocity.y > 0)
+            {
+                requestedVelocity.y = 0;
+                if (Mode == MovementMode.Takeoff)
+                    Mode = MovementMode.Flying;
+            }
+
+            if (!IsGrounded)
+                return;
+
+            requestedVelocity.y = Mathf.Max(0, requestedVelocity.y);
+            if (Mode == MovementMode.Landing)
+            {
+                Mode = MovementMode.Grounded;
+                controller.stepOffset = groundStepOffset;
+                verticalVelocity = -2f;
+            }
+        }
+
+        private CollisionFlags MoveController(Vector3 displacement, float dt)
+        {
+            Vector3 before = transform.position;
+            var flags = controller.Move(displacement);
+            IsGrounded = (flags & CollisionFlags.Below) != 0;
+            ActualVelocity = dt > 0f ? (transform.position - before) / dt : Vector3.zero;
+            ActualSpeed = Vector3.ProjectOnPlane(ActualVelocity, Vector3.up).magnitude;
+            return flags;
+        }
+
+        private void ResetFlight()
+        {
+            Mode = MovementMode.Grounded;
+            takeoffTime = 0f;
+            ActualVelocity = Vector3.zero;
+            controller.stepOffset = groundStepOffset;
+        }
+    }
+}

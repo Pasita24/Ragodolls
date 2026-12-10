@@ -28,6 +28,8 @@ namespace LumenariArena
         private bool aiming;
 
         public float Yaw => yaw;
+        public Vector3 ViewForward => ViewRotation * Vector3.forward;
+        private Quaternion ViewRotation => Quaternion.Euler(pitch, yaw, 0);
         public Vector3 HorizontalForward => Quaternion.Euler(0, yaw, 0) * Vector3.forward;
 
         public void Configure(Transform cameraTarget, Transform playerRoot)
@@ -69,7 +71,7 @@ namespace LumenariArena
 
         private void PlaceCamera(float dt)
         {
-            var rotation = Quaternion.Euler(pitch, yaw, 0);
+            var rotation = ViewRotation;
             float back = Mathf.Lerp(distance, aimDistance, framing);
             float side = Mathf.Lerp(shoulderOffset, aimShoulderOffset, framing);
             Vector3 offset = rotation * new Vector3(side, 0, -back);

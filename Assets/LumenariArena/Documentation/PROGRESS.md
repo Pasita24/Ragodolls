@@ -54,4 +54,22 @@ La próxima fase requiere las animaciones originales de locomoción y vuelo que 
 
 ## Fase 2 · Gameplay terrestre
 
-Controlador CharacterController, acciones de Input System, cámara orbital y señalización de VFX implementados. El generador de Gameplay Lab reutiliza el prefab de Fase 1 y prepara los assets jugables. Validación en Unity pendiente.
+Abre [Lumenari_GameplayLab.unity](../Scenes/Lumenari_GameplayLab.unity), pulsa Play y enfoca Game. La escena contiene suelo, pared, escalón, bloque y límites de colisión. El prefab `PF_LumenariPlayer` anida `PF_LumenariGelido` bajo `VisualRoot`; `CameraTarget` y `CharacterController` dependen de `PlayerRoot`.
+
+| Control | Acción |
+|---|---|
+| WASD | Moverse según el yaw de la cámara |
+| Mouse | Orbitar |
+| Shift | Correr a 6 m/s |
+| Clic derecho sostenido | Apuntar y girar hacia la cámara. La locomoción se detiene mientras se apunta |
+| Clic izquierdo | Ataque visual en suelo, orientado hacia la cámara |
+| K / R | Mostrar Die y mantener la pose final / reiniciar |
+| Escape | Liberar cursor. El siguiente clic lo vuelve a capturar |
+
+`LumenariPlayerController` usa Input System, CharacterController, aceleración de 18 m/s², frenado de 22 m/s², giro de 0,12 s y gravedad. El Animator recibe la velocidad horizontal real. `LumenariThirdPersonCamera` usa LateUpdate y SphereCast, excluye la jerarquía del jugador y suaviza el seguimiento y la recuperación del brazo. `LumenariAttackPreview` usa SpellOrigin y StaffGrip para orientar el IceBolt visual. Los eventos de `Attack_Gameplay.anim` están en los fotogramas fuente 46 y 65 a 24 fps. El ataque bloquea el movimiento y las pulsaciones repetidas durante la secuencia.
+
+`AC_Lumenari_Gameplay` contiene GroundLocomotion con Blend Tree 1D Idle–Run, Attack y Die. A 2,5 m/s se usa una mezcla provisional de Idle y Run. Run tiene una zancada elevada y puede verse deslizamiento de pies a velocidad baja. El análisis de las curvas importadas confirmó posición fija en Armature y un desplazamiento máximo acotado en Armature/root de 0,054 m para Run, 0,378 m para Attack y 0,229 m para Die. El primer valor se conserva como oscilación en sitio; los siguientes pertenecen a la pose artística. Apply Root Motion está desactivado. Loop corresponde a Vórtice de hielo con raíz fija y queda en el controlador de previsualización.
+
+**Validación.** Unity 6000.0.83f1 compiló y ejecutó Play Mode en el proyecto original. La prueba de entrada simulada midió 2,50 m/s en recta y diagonal y 6,00 m/s al correr. Comprobó giro suave, cámara y pared, vuelta a Idle, carga y IceBolt, cambio de mangas y vínculo del báculo, pose final de Die, reinicio manual y reinicio al caer. También comprobó la ausencia de HUD. El teclado y el ratón físicos quedan pendientes de prueba manual.
+
+**Siguiente tarea.** Crear una caminata terrestre original. Para vuelo, diseñar Takeoff, Hover sostenido, avance en vuelo, giros o inclinaciones, ascenso, descenso y Landing. Preparar poses de ataque aéreo y desplazamientos laterales según lo que requieran el apuntado y el controlador.
