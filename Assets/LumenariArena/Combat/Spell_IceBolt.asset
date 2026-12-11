@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 673cb2cbffbf1b448a1732c3fa70289e, type: 3}
+  m_Name: Spell_IceBolt
+  m_EditorClassIdentifier: 
+  damage: 15
+  cooldown: 0.6
+  castTime: 0.2
+  recovery: 0.14
+  projectileSpeed: 25
+  lifetime: 4
+  radius: 0.13
+  impulse: 2
+  effectDuration: 1.7
+  movement: 1
+  reaction: 0
+  visual: {fileID: 421450739690402805, guid: 251faae5f142a6e4b9eefa6417755713, type: 3}
+  impact: {fileID: 6155687177351092366, guid: 2b9d26025f1119e48bb3b061ac2ce7dd, type: 3}
+  visualScale: {x: 1, y: 1, z: 1}

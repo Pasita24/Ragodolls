@@ -1,0 +1,373 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AM_LumenariCombat
+  m_Mask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+  m_Elements:
+  - m_Path: 
+    m_Weight: 0
+  - m_Path: Armature
+    m_Weight: 0
+  - m_Path: Armature/root
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_01_01
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_01_01/cape_01_02
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_01_01/cape_01_02/cape_01_03
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_01_01/cape_01_02/cape_01_03/cape_01_04
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_02_01
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_02_01/cape_02_02
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_02_01/cape_02_02/cape_02_03
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_02_01/cape_02_02/cape_02_03/cape_02_04
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_03_01
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_03_01/cape_03_02
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_03_01/cape_03_02/cape_03_03
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_03_01/cape_03_02/cape_03_03/cape_03_04
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_04_01
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_04_01/cape_04_02
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_04_01/cape_04_02/cape_04_03
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_04_01/cape_04_02/cape_04_03/cape_04_04
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_05_01
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_05_01/cape_05_02
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_05_01/cape_05_02/cape_05_03
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/cape_root/mantle/cape_05_01/cape_05_02/cape_05_03/cape_05_04
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/forearm.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/forearm.L/hand.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/forearm.L/hand.L/LeftHand
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/forearm.L/sleeve_14.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/forearm.L/sleeve_15.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/forearm.L/sleeve_16.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/forearm.L/sleeve_17.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_01.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_02.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_03.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_04.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_05.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_06.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_07.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_08.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_09.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_10.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_11.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_12.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.L/upper_arm.L/sleeve_13.L
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/staff
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/staff/staff_crystal_1
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/staff/staff_crystal_1/StaffTip
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/staff/staff_crystal_1/StaffTip/SpellOrigin
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/staff/staff_crystal_1/StaffTip/SpellOrigin/VFX_Lumenari_Charge
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/staff/staff_crystal_1/StaffTip/SpellOrigin/VFX_Lumenari_Charge/Converging
+      shards
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/staff/staff_crystal_1/StaffTip/SpellOrigin/VFX_Lumenari_Charge/Cold
+      pulse
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/staff/staff_crystal_1/StaffTip/StaffAmbient
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/staff/staff_crystal_2
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/staff/staff_crystal_3
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/staff/staff_crystal_4
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/staff/StaffGrip
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/hand.R/RightHand
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/sleeve_14.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/sleeve_15.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/sleeve_16.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/forearm.R/sleeve_17.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_01.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_02.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_03.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_04.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_05.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_06.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_07.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_08.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_09.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_10.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_11.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_12.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/clavicle.R/upper_arm.R/sleeve_13.R
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/neck
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/spine_01/spine_02/chest/neck/head
+    m_Weight: 1
+  - m_Path: Armature/root/pelvis/thigh.L
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/thigh.L/shin.L
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/thigh.L/shin.L/foot.L
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/thigh.R
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/thigh.R/shin.R
+    m_Weight: 0
+  - m_Path: Armature/root/pelvis/thigh.R/shin.R/foot.R
+    m_Weight: 0
+  - m_Path: Armature/root/FeetOrigin
+    m_Weight: 0
+  - m_Path: Armature/root/FeetOrigin/VFX_Lumenari_Hover
+    m_Weight: 0
+  - m_Path: Part_000_Head
+    m_Weight: 0
+  - m_Path: Part_001_Shirt
+    m_Weight: 0
+  - m_Path: Part_002_Cube_002
+    m_Weight: 0
+  - m_Path: Part_003_Circle
+    m_Weight: 0
+  - m_Path: Part_004_Cube
+    m_Weight: 0
+  - m_Path: Part_005_Cuello_polar_mechones_de_base
+    m_Weight: 0
+  - m_Path: Part_006_Manto_segunda_fila_del_cuello_de_pelo_polar
+    m_Weight: 0
+  - m_Path: Part_007_Cuello_polar_mechones_exteriores
+    m_Weight: 0
+  - m_Path: Part_008_02_Tunica_larga_de_mago
+    m_Weight: 0
+  - m_Path: Part_009_Tunica_galon_frontal_D
+    m_Weight: 0
+  - m_Path: Part_010_Tunica_galon_frontal_I
+    m_Weight: 0
+  - m_Path: Part_011_Tunica_galon_inferior
+    m_Weight: 0
+  - m_Path: Part_012_Tunica_tabardo_partido
+    m_Weight: 0
+  - m_Path: Part_013_Tabardo_bordado_perimetral
+    m_Weight: 0
+  - m_Path: Part_014_Tabardo_bordado_de_rombos
+    m_Weight: 0
+  - m_Path: Part_015_Tabardo_bordado_de_rombos_001
+    m_Weight: 0
+  - m_Path: Part_016_Tabardo_bordado_de_rombos_002
+    m_Weight: 0
+  - m_Path: Part_017_Hebilla_del_cinturon_metal
+    m_Weight: 0
+  - m_Path: Part_018_Hebilla_del_cinturon_cristal
+    m_Weight: 0
+  - m_Path: Part_019_Cinturon_colgante
+    m_Weight: 0
+  - m_Path: Part_020_Cinturon_pendulo
+    m_Weight: 0
+  - m_Path: Part_021_Pecho_bordado_glaciar
+    m_Weight: 0
+  - m_Path: Part_022_Pecho_bordado_glaciar_001
+    m_Weight: 0
+  - m_Path: Part_023_Pecho_bordado_glaciar_002
+    m_Weight: 0
+  - m_Path: Part_024_Pecho_bordado_glaciar_003
+    m_Weight: 0
+  - m_Path: Part_025_Pecho_bordado_glaciar_004
+    m_Weight: 0
+  - m_Path: Part_026_Pecho_bordado_glaciar_005
+    m_Weight: 0
+  - m_Path: Part_027_Cinturon_cuero_entallado
+    m_Weight: 0
+  - m_Path: Part_028_Cinturon_pespunte
+    m_Weight: 0
+  - m_Path: Part_029_Cinturon_pespunte_001
+    m_Weight: 0
+  - m_Path: Part_030_03_Manto_de_invierno
+    m_Weight: 0
+  - m_Path: Part_031_Manto_ribete_dorado_delantero
+    m_Weight: 0
+  - m_Path: Part_032_Manto_costura_de_oro
+    m_Weight: 0
+  - m_Path: Part_033_Manto_ribete_dorado_delantero_001
+    m_Weight: 0
+  - m_Path: Part_034_Manto_costura_de_oro_001
+    m_Weight: 0
+  - m_Path: Part_035_Manto_ribete_dorado_inferior
+    m_Weight: 0
+  - m_Path: Part_036_Manto_segunda_costura_del_bajo
+    m_Weight: 0
+  - m_Path: Part_037_Broche_del_manto_metal
+    m_Weight: 0
+  - m_Path: Part_038_Broche_del_manto_cristal
+    m_Weight: 0
+  - m_Path: Part_039_Broche_cadena_corta
+    m_Weight: 0
+  - m_Path: Part_040_Broche_pasador
+    m_Weight: 0
+  - m_Path: Part_041_Broche_lagrima_de_hielo
+    m_Weight: 0
+  - m_Path: Part_042_Espalda_cristal_bordado
+    m_Weight: 0
+  - m_Path: Part_043_Espalda_ramificacion_bordada
+    m_Weight: 0
+  - m_Path: Part_044_Espalda_ramificacion_bordada_001
+    m_Weight: 0
+  - m_Path: Part_045_Espalda_cristal_bordado_001
+    m_Weight: 0
+  - m_Path: Part_046_Espalda_ramificacion_bordada_002
+    m_Weight: 0
+  - m_Path: Part_047_Espalda_ramificacion_bordada_003
+    m_Weight: 0
+  - m_Path: Part_048_Espalda_cristal_bordado_002
+    m_Weight: 0
+  - m_Path: Part_049_Espalda_ramificacion_bordada_004
+    m_Weight: 0
+  - m_Path: Part_050_Espalda_ramificacion_bordada_005
+    m_Weight: 0
+  - m_Path: Part_051_Espalda_cristal_bordado_003
+    m_Weight: 0
+  - m_Path: Part_052_Espalda_ramificacion_bordada_006
+    m_Weight: 0
+  - m_Path: Part_053_Espalda_ramificacion_bordada_007
+    m_Weight: 0
+  - m_Path: Part_054_Espalda_cristal_bordado_004
+    m_Weight: 0
+  - m_Path: Part_055_Espalda_ramificacion_bordada_008
+    m_Weight: 0
+  - m_Path: Part_056_Espalda_ramificacion_bordada_009
+    m_Weight: 0
+  - m_Path: Part_057_Espalda_cristal_bordado_005
+    m_Weight: 0
+  - m_Path: Part_058_Espalda_ramificacion_bordada_010
+    m_Weight: 0
+  - m_Path: Part_059_Espalda_ramificacion_bordada_011
+    m_Weight: 0
+  - m_Path: Part_060_Espalda_marco_hexagonal
+    m_Weight: 0
+  - m_Path: Part_061_Espalda_marco_hexagonal_001
+    m_Weight: 0
+  - m_Path: Part_062_Asta_facetada
+    m_Weight: 0
+  - m_Path: Part_063_Empunadura_de_cuero
+    m_Weight: 0
+  - m_Path: Part_064_Abrazadera_5_94
+    m_Weight: 0
+  - m_Path: Part_065_Abrazadera_5_67
+    m_Weight: 0
+  - m_Path: Part_066_Abrazadera_0_58
+    m_Weight: 0
+  - m_Path: Part_067_Abrazadera_0_60
+    m_Weight: 0
+  - m_Path: Part_068_Abrazadera_2_69
+    m_Weight: 0
+  - m_Path: Part_069_Abrazadera_3_28
+    m_Weight: 0
+  - m_Path: Part_070_Abrazadera_4_54
+    m_Weight: 0
+  - m_Path: Part_071_Corona_rama_1
+    m_Weight: 0
+  - m_Path: Part_072_Corona_veta_de_laton_1
+    m_Weight: 0
+  - m_Path: Part_073_Corona_rama_2
+    m_Weight: 0
+  - m_Path: Part_074_Corona_veta_de_laton_2
+    m_Weight: 0
+  - m_Path: Part_075_Corona_rama_3
+    m_Weight: 0
+  - m_Path: Part_076_Corona_veta_de_laton_3
+    m_Weight: 0
+  - m_Path: Part_077_Espiral_de_laton_de_la_corona
+    m_Weight: 0
+  - m_Path: Part_078_Cristal_central_levitacion
+    m_Weight: 0
+  - m_Path: Part_079_Cristal_satelite_1
+    m_Weight: 0
+  - m_Path: Part_080_Cristal_satelite_2
+    m_Weight: 0
+  - m_Path: Part_081_Cristal_satelite_3
+    m_Weight: 0
+  - m_Path: Part_082_Shirt_002
+    m_Weight: 0
+  - m_Path: Part_083_Manga_articulada_L
+    m_Weight: 0
+  - m_Path: Part_084_Manga_articulada_R
+    m_Weight: 0

@@ -14,6 +14,10 @@ namespace LumenariArena
     internal static class LumenariGameplaySmoke
     {
         private const string Running = "Lumenari.GameplaySmoke";
+        private const string Arena = "Lumenari.ArenaSmoke";
+        private const string Enemies = "Lumenari.EnemySmoke";
+        private const string Combat = "Lumenari.CombatSmoke";
+        private const string Flight = "Lumenari.FlightSmoke";
         private const string Failed = "Lumenari.GameplaySmokeFailed";
         private static IEnumerator<float> steps;
         private static float continueAt;
@@ -32,7 +36,40 @@ namespace LumenariArena
 
         public static void Test()
         {
-            EditorSceneManager.OpenScene(LumenariGameplayBuilder.ScenePath);
+            StartTest(LumenariGameplayBuilder.ScenePath, false);
+        }
+
+        public static void BuildFlightAndTest()
+        {
+            LumenariFlightLabBuilder.Build();
+            StartTest(LumenariFlightLabBuilder.ScenePath, true);
+        }
+
+        public static void BuildCombatAndTest()
+        {
+            LumenariCombatLabBuilder.Build();
+            StartTest(LumenariCombatLabBuilder.ScenePath, false, true);
+        }
+
+        public static void BuildEnemiesAndTest()
+        {
+            LumenariEnemyLabBuilder.Build();
+            StartTest(LumenariEnemyLabBuilder.ScenePath, false, enemies: true);
+        }
+
+        public static void BuildArenaAndTest()
+        {
+            LumenariArenaBuilder.Build();
+            StartTest(LumenariArenaBuilder.ScenePath, false, arena: true);
+        }
+
+        private static void StartTest(string scene, bool flight, bool combat = false, bool enemies = false, bool arena = false)
+        {
+            EditorSceneManager.OpenScene(scene);
+            SessionState.SetBool(Flight, flight);
+            SessionState.SetBool(Combat, combat);
+            SessionState.SetBool(Enemies, enemies);
+            SessionState.SetBool(Arena, arena);
             SessionState.SetBool(Running, true);
             SessionState.SetBool(Failed, false);
             EditorApplication.EnterPlaymode();
@@ -45,15 +82,30 @@ namespace LumenariArena
 
             if (state == PlayModeStateChange.EnteredPlayMode)
             {
-                steps = Verify();
+                steps = SessionState.GetBool(Arena, false) ? LumenariArenaSmoke.Verify() :
+                    SessionState.GetBool(Enemies, false) ? LumenariEnemySmoke.Verify() :
+                    SessionState.GetBool(Combat, false) ? LumenariCombatSmoke.Verify() :
+                    SessionState.GetBool(Flight, false) ? LumenariFlightSmoke.Verify() : Verify();
                 continueAt = Time.time + .15f;
                 EditorApplication.update += Tick;
             }
             else if (state == PlayModeStateChange.EnteredEditMode)
             {
                 SessionState.EraseBool(Running);
-                if (Application.isBatchMode)
-                    EditorApplication.Exit(SessionState.GetBool(Failed, false) ? 1 : 0);
+                bool failure = SessionState.GetBool(Failed, false);
+                if (Application.isBatchMode && SessionState.GetBool(Arena, false) && !failure)
+                    EditorApplication.delayCall += () => StartTest(LumenariEnemyLabBuilder.ScenePath, false, enemies: true);
+                else if (Application.isBatchMode && SessionState.GetBool(Enemies, false) && !failure)
+                    EditorApplication.delayCall += () => StartTest(LumenariCombatLabBuilder.ScenePath, false, true);
+                else if (Application.isBatchMode && SessionState.GetBool(Combat, false) && !failure)
+                    EditorApplication.delayCall += () => StartTest(LumenariFlightLabBuilder.ScenePath, true);
+                else if (Application.isBatchMode && SessionState.GetBool(Flight, false) && !failure)
+                {
+                    AssetDatabase.Refresh();
+                    EditorApplication.delayCall += Test;
+                }
+                else if (Application.isBatchMode)
+                    EditorApplication.Exit(failure ? 1 : 0);
             }
         }
 
@@ -207,7 +259,7 @@ namespace LumenariArena
             }
         }
 
-        private static void Teleport(CharacterController motor, Vector3 position)
+        internal static void Teleport(CharacterController motor, Vector3 position)
         {
             motor.enabled = false;
             motor.transform.position = position;
@@ -220,7 +272,7 @@ namespace LumenariArena
 
         private static bool Near(float value, float expected) => Mathf.Abs(value - expected) < .22f;
 
-        private static void Check(bool condition, string what)
+        internal static void Check(bool condition, string what)
         {
             if (!condition)
                 throw new InvalidOperationException("Gameplay smoke: " + what);

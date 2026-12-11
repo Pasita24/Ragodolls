@@ -19,6 +19,7 @@ namespace LumenariArena
         [SerializeField, Min(1f)] private float maximumFlightHeight = 15f;
 
         private InputAction toggleFlight, ascend, descend;
+        private LumenariFlightPresentation flightPresentation;
         private float takeoffTime, groundStepOffset;
         public MovementMode Mode { get; private set; }
         public Vector3 ActualVelocity { get; private set; }
@@ -32,6 +33,7 @@ namespace LumenariArena
         private void BindFlight()
         {
             groundStepOffset = controller.stepOffset;
+            flightPresentation = GetComponent<LumenariFlightPresentation>();
             toggleFlight = input.AddAction("ToggleFlight", InputActionType.Button, "<Keyboard>/f");
             ascend = input.AddAction("Ascend", InputActionType.Button, "<Keyboard>/space");
             descend = input.AddAction("Descend", InputActionType.Button, "<Keyboard>/leftCtrl");
@@ -40,7 +42,7 @@ namespace LumenariArena
 
         private void ReadFlightMode()
         {
-            if (!enableFlight || !captured || Mode == MovementMode.Dead || attacking)
+            if (!enableFlight || !captured || Mode == MovementMode.Dead || attacking || (combat && combat.DodgePlaying))
                 return;
 
             bool toggle = toggleFlight.WasPressedThisFrame();
@@ -66,7 +68,7 @@ namespace LumenariArena
             float speed = sprinting ? fastFlightSpeed : flightSpeed;
             float vertical = captured && !attacking ? (ascend.IsPressed() ? 1f : 0f) - (descend.IsPressed() ? 1f : 0f) : 0f;
             Vector3 target = Vector3.ClampMagnitude((forward * direction.y + right * direction.x) * speed +
-                Vector3.up * (vertical * (vertical < 0 ? descendSpeed : ascendSpeed)), speed);
+                Vector3.up * (vertical * (vertical < 0 ? descendSpeed : ascendSpeed)), speed) * CombatSpeedScale;
 
             if (Mode == MovementMode.Takeoff)
             {
@@ -87,11 +89,9 @@ namespace LumenariArena
             float rate = target.sqrMagnitude < requestedVelocity.sqrMagnitude ? flightDeceleration : flightAcceleration;
             requestedVelocity = Vector3.MoveTowards(requestedVelocity, target, rate * dt);
             Vector3 displacement = requestedVelocity * dt;
-            if (limitFlightHeight && displacement.y > 0)
-                displacement.y = Mathf.Min(displacement.y, Mathf.Max(0, spawnPosition.y + maximumFlightHeight - transform.position.y));
-
+            bool hitsHeightLimit = LimitFlightDisplacement(ref displacement);
             CollisionFlags flags = MoveController(displacement, dt);
-            if (((flags & CollisionFlags.Above) != 0 || displacement.y < requestedVelocity.y * dt) && requestedVelocity.y > 0)
+            if (((flags & CollisionFlags.Above) != 0 || hitsHeightLimit) && requestedVelocity.y > 0)
             {
                 requestedVelocity.y = 0;
                 if (Mode == MovementMode.Takeoff)
@@ -110,6 +110,15 @@ namespace LumenariArena
             }
         }
 
+        private bool LimitFlightDisplacement(ref Vector3 displacement)
+        {
+            float clearance = spawnPosition.y + maximumFlightHeight - transform.position.y;
+            if (!limitFlightHeight || displacement.y <= 0 || displacement.y < clearance)
+                return false;
+            displacement.y = Mathf.Max(0, clearance);
+            return true;
+        }
+
         private CollisionFlags MoveController(Vector3 displacement, float dt)
         {
             Vector3 before = transform.position;
@@ -120,11 +129,21 @@ namespace LumenariArena
             return flags;
         }
 
+        private void PresentFlight(float dt)
+        {
+            if (flightPresentation)
+                flightPresentation.Present(animator, Airborne, Airborne && !attacking,
+                    transform.InverseTransformDirection(ActualVelocity), transform.InverseTransformDirection(requestedVelocity),
+                    flightSpeed, fastFlightSpeed, ascendSpeed, descendSpeed, dt);
+        }
+
         private void ResetFlight()
         {
             Mode = MovementMode.Grounded;
             takeoffTime = 0f;
             ActualVelocity = Vector3.zero;
+            if (flightPresentation)
+                flightPresentation.ResetPresentation();
             controller.stepOffset = groundStepOffset;
         }
     }

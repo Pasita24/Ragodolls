@@ -71,6 +71,7 @@ namespace LumenariArena
             reset = input.AddAction("Reset", InputActionType.Button, "<Keyboard>/r");
             releaseCursor = input.AddAction("ReleaseCursor", InputActionType.Button, "<Keyboard>/escape");
             BindFlight();
+            BindCombat();
         }
 
         private void OnEnable()
@@ -96,6 +97,8 @@ namespace LumenariArena
 
         private void OnDestroy()
         {
+            if (combatHealth)
+                combatHealth.Died -= OnCombatDeath;
             input.Dispose();
         }
 
@@ -129,18 +132,28 @@ namespace LumenariArena
             float cameraYaw = orbitCamera ? orbitCamera.Yaw : transform.eulerAngles.y;
 
             if (die.WasPressedThisFrame() && !dead)
-                Die();
+            {
+                if (combatHealth)
+                    combatHealth.Defeat();
+                else
+                    Die();
+            }
 
             UpdateAttackState();
             ReadFlightMode();
-            if (attackPressed && !dead && !attacking && Mode == MovementMode.Grounded && IsGrounded)
+            bool mayAttack = (Mode == MovementMode.Grounded && IsGrounded) ||
+                (Mode == MovementMode.Flying && flightPresentation);
+            if (!combat && attackPressed && !dead && !attacking && mayAttack)
                 StartAttack(cameraYaw);
 
-            Vector2 direction = captured && (!aiming || Airborne) && !attacking && !dead
+            Vector2 direction = captured && (!aiming || Airborne || combat) && !attacking && !dead
                 ? Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f)
                 : Vector2.zero;
+            ReadCombat(attackPressed, mayAttack, direction, cameraYaw);
             float dt = Time.deltaTime;
-            if (Airborne)
+            if (combat && combat.DodgePlaying)
+                MoveDodge(dt);
+            else if (Airborne)
                 MoveAir(direction, cameraYaw, run.IsPressed(), dt);
             else
                 MoveGround(direction, cameraYaw, run.IsPressed(), dt);
@@ -152,6 +165,7 @@ namespace LumenariArena
                 Face(Mathf.Atan2(requestedVelocity.x, requestedVelocity.z) * Mathf.Rad2Deg, dt);
 
             animator.SetFloat(Speed, dead || attacking || Airborne ? 0f : ActualSpeed, speedDampTime, dt);
+            PresentFlight(dt);
             if (transform.position.y < fallResetHeight)
                 ResetPlayer();
         }
@@ -159,7 +173,7 @@ namespace LumenariArena
         private void MoveGround(Vector2 inputDirection, float cameraYaw, bool sprinting, float dt)
         {
             var inputVector = new Vector3(inputDirection.x, 0, inputDirection.y);
-            Vector3 target = Quaternion.Euler(0, cameraYaw, 0) * inputVector * (sprinting ? runSpeed : walkSpeed);
+            Vector3 target = Quaternion.Euler(0, cameraYaw, 0) * inputVector * ((sprinting ? runSpeed : walkSpeed) * CombatSpeedScale);
             float change = target.sqrMagnitude < requestedVelocity.sqrMagnitude ? deceleration : acceleration;
             requestedVelocity = Vector3.MoveTowards(requestedVelocity, target, change * dt);
             verticalVelocity = IsGrounded && verticalVelocity <= 0f ? -2f : verticalVelocity - gravity * dt;
@@ -204,6 +218,8 @@ namespace LumenariArena
         {
             dead = true;
             Mode = MovementMode.Dead;
+            if (combat)
+                combat.CancelMovementAction();
             attacking = false;
             attackEntered = false;
             requestedVelocity = Vector3.zero;
@@ -232,9 +248,12 @@ namespace LumenariArena
             animator.ResetTrigger(Attack);
             animator.SetBool(IsDead, false);
             animator.SetFloat(Speed, 0);
+            PresentFlight(0f);
             animator.Play(GroundState, 0, 0f);
             animator.Update(0f);
             attackPreview.ResetEffects(true);
+            if (combat)
+                combat.ResetCombat();
             if (orbitCamera)
                 orbitCamera.ResetView(spawnRotation.eulerAngles.y);
         }
