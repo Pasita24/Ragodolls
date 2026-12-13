@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -152,8 +152,10 @@ namespace LumenariArena.VisualDevelopment
             }
             if(!ice.GetTexture("_Normal") || !energy.GetTexture("_Flow") || !smoke.GetTexture("_Atlas"))
                 throw new InvalidOperationException("Missing study texture.");
-            if(AssetDatabase.FindAssets("t:Prefab",new[]{path+"Prefabs"}).Length!=7)
-                throw new InvalidOperationException("Incomplete study prefab set.");
+            foreach(string name in new[]{"SemiRealisticIce","AnimeLightning","EnergyRibbon","EnergyRing",
+                "EnergySphere","DarkSmoke","FrozenVapor"})
+                if(!AssetDatabase.LoadAssetAtPath<GameObject>(path+"Prefabs/VFX_Study_"+name+".prefab"))
+                    throw new InvalidOperationException("Missing original study prefab: "+name);
         }
 
         private sealed class MaterialScope : IDisposable

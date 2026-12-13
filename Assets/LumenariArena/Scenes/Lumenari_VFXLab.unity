@@ -1414,6 +1414,9 @@ MonoBehaviour:
   cinematicCharge: {fileID: 1283071872617685486, guid: 0f6263a1cad24c54fb18d3e5820a116e, type: 3}
   cinematicBeam: {fileID: 7795053188800320393, guid: acdf5125ca7594145bdb06c4110d99a2, type: 3}
   cinematicImpact: {fileID: 4546801571728276056, guid: 05ce8c665ec367242a33d9c17dd77491, type: 3}
+  useAnimeStudy: 1
+  animeCharge: {fileID: 4730324576666351002, guid: 0bb2f263031ad104b9aca9d411a299ba, type: 3}
+  animeBeam: {fileID: 4843458704222408726, guid: b0ebedb134e45d0429cb463f0fe4f495, type: 3}
 --- !u!114 &710206595
 MonoBehaviour:
   m_ObjectHideFlags: 0

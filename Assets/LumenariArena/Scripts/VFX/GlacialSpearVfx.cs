@@ -13,7 +13,17 @@ namespace LumenariArena
         [SerializeField] private GameObject cinematicCharge;
         [SerializeField] private GlacialSpearBeamVfx cinematicBeam;
         [SerializeField] private GlacialSpearImpactVfx cinematicImpact;
+        [SerializeField] private bool useAnimeStudy;
+        [SerializeField] private GameObject animeCharge;
+        [SerializeField] private GlacialSpearBeamVfx animeBeam;
         private GameObject charging, currentChargePrefab;
+        private AnimeSpearCharge anime;
+        private bool animeCast;
+
+        public void ConfigureAnimeStudy(GameObject buildup,GlacialSpearBeamVfx beam)
+        {
+            animeCharge=buildup;animeBeam=beam;useAnimeStudy=true;
+        }
         private CryoSubjectGlow subject;
         private bool cinematicCast;
         private Transform core;
@@ -53,7 +63,8 @@ namespace LumenariArena
         internal void Begin(Transform socket)
         {
             cinematicCast=useCinematicV3 && cinematicCharge && cinematicBeam && cinematicImpact;
-            var prefab=cinematicCast ? cinematicCharge : chargePrefab;
+            animeCast=cinematicCast && useAnimeStudy && animeCharge && animeBeam;
+            var prefab=animeCast ? animeCharge : cinematicCast ? cinematicCharge : chargePrefab;
             if(charging && currentChargePrefab!=prefab)
             {
                 charging.SetActive(false);
@@ -65,7 +76,8 @@ namespace LumenariArena
                 currentChargePrefab=prefab;
                 charging = Instantiate(prefab, socket, false);
                 core = charging.transform.Find("EnergyCore");
-                coreSize = core.localScale;
+                if(core) coreSize = core.localScale;
+                anime=charging.GetComponent<AnimeSpearCharge>();
             }
             Progress(0f);
             charging.SetActive(true);
@@ -75,7 +87,8 @@ namespace LumenariArena
         {
             if(cinematicCast && subject)
                 subject.Charge(phase/.55f);
-            if (core)
+            if(anime) anime.Progress(phase/.55f);
+            if (core && !anime)
                 core.localScale = coreSize * Mathf.Lerp(.18f, 1.22f, Mathf.SmoothStep(0f,1f,phase/.55f));
         }
 
@@ -88,7 +101,7 @@ namespace LumenariArena
 
         internal GlacialSpearBeamVfx Launch(Transform container, Vector3 origin, Quaternion rotation)
         {
-            var beam = Instantiate(cinematicCast ? cinematicBeam : beamPrefab, origin, rotation, container);
+            var beam = Instantiate(animeCast ? animeBeam : cinematicCast ? cinematicBeam : beamPrefab, origin, rotation, container);
             if(cinematicCast)
             {
                 if(subject) subject.Pulse(origin,.88f);

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -61,6 +61,7 @@ namespace LumenariArena.VisualDevelopment
             if(input.digit2Key.wasPressedThisFrame) Show(1);
             if(input.digit3Key.wasPressedThisFrame) Show(2);
             if(input.digit4Key.wasPressedThisFrame) Show(3);
+            if(input.digit5Key.wasPressedThisFrame && stations.Length>4) Show(4);
             if(input.lKey.wasPressedThisFrame) SetLight(lightMode+1);
             if(input.bKey.wasPressedThisFrame) SetBloom(bloom.weight<.1f);
             float horizontal=(input.rightArrowKey.isPressed ? 1 : 0)-(input.leftArrowKey.isPressed ? 1 : 0);

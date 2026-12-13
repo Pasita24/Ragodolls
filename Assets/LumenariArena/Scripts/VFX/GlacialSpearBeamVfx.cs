@@ -11,6 +11,7 @@ namespace LumenariArena
             new Keyframe(0,.7f), new Keyframe(.075f,1.25f), new Keyframe(.21f,1), new Keyframe(1,.76f));
         public bool Cinematic => cinematic;
         [SerializeField] private bool cinematic;
+        private AnimeSpearSpan span;
         private Vector3 origin;
         private float launched;
 
@@ -22,17 +23,38 @@ namespace LumenariArena
 
         internal void Begin(Vector3 start)
         {
+            span = GetComponent<AnimeSpearSpan>();
             origin = start;
             launched = Time.time;
             body.localScale = new Vector3(1f,1f,0f);
+            if(span)
+            {
+                span.Begin();
+                span.Length(start,start,transform.forward);
+            }
             releaseBurst.SetParent(transform.parent, true);
             Destroy(releaseBurst.gameObject, .85f);
         }
 
+        internal void FinishVisual(Vector3 front)
+        {
+            if(!span || !body) return;
+            span.Persist(body,front,origin,transform.forward,VisualWidth());
+            body=null;
+        }
+
+        private float VisualWidth()
+        {
+            float width = thickness.Evaluate(Mathf.Clamp01(Time.time-launched));
+            return span ? span.OpticalWidth(origin,transform.forward,width) : width;
+        }
+
         private void LateUpdate()
         {
-            float length = Mathf.Clamp(Vector3.Dot(transform.position-origin,transform.forward), 0, maximumLength);
-            float width = thickness.Evaluate(Mathf.Clamp01(Time.time-launched));
+            if(!body) return;
+            float length = span ? span.Length(origin,transform.position,transform.forward) :
+                Mathf.Clamp(Vector3.Dot(transform.position-origin,transform.forward), 0, maximumLength);
+            float width = VisualWidth();
             body.localScale = new Vector3(width,width,length);
         }
     }

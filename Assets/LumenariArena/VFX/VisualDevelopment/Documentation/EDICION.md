@@ -25,3 +25,57 @@ Abre **VFX_Study_DarkSmoke** y **VFX_Study_FrozenVapor**. Los dos Particle Syste
 ## Validación y presupuesto
 
 Unity 6000.0.83f1 en URP renderizó los cuatro estudios y validó shaders, texturas, siete prefabs, parámetros de disolución, pulsos y Particle Systems. Las capturas fueron de la cámara del laboratorio, con Bloom apagado en la hoja. La secuencia incluye la comparación a luz lateral, frontal y de contra, y muestra la electricidad y energía antes y después de Bloom moderado. Cada preset de humo tiene un tope de 12 partículas y usa una única pasada transparente con dos muestras del atlas. Falta medir el coste de overdraw y el tiempo GPU objetivo. Estos recursos esperan revisión artística antes de entrar en un hechizo.
+
+## 7C.2-R2A.1 · Propagación y humo Mantaflow
+
+En la estación **2**, la descarga original está a la izquierda y **VFX_Study_AnimeLightning_V2** a la derecha. En la estación **4**, el humo anterior está a la izquierda, **VFX_Study_DarkSmoke_V2** en el centro y **VFX_Study_FrozenVapor_V2** a la derecha. En el Inspector puedes alternar las instancias. Para comparar **Particles Lit** bajo el mismo encuadre, desactiva el humo central y activa **VFX_Study_DarkSmoke_ParticlesLit**. Bloom comienza apagado. Hielo y energía conservan sus estaciones.
+
+### Propagación
+
+En **Lightning Propagation**, asigna **Origin** y **Target** externos para adaptar el trazo a dos puntos. Sin referencias se usa la pose del prefab. Ajusta **Propagation Duration** (0,12 s), **Propagation Curve**, **Branch Propagation Speed**, **Peak Intensity**, **Peak Duration** (0,035 s), **Afterglow Duration** (0,10 s), **Return Pulse Influence**, **Width Curve** y **Random Seed**. **Playback Speed** a 0,25 permite revisar la propagación sin disminuir la velocidad del resto de la escena. La semilla selecciona mallas y longitud de muestra al comenzar la descarga.
+
+[Blender de trazos](../Source~/Lumenari_AnimeLightning_Propagation.blend) y [generador de UV](../Source~/lightning_propagation.py). El eje U registra la longitud acumulada normalizada en cada trazo. V reserva una banda por rama con su punto de unión, longitud relativa y distancia recorrida por su rama padre. Si editas la topología, conserva esa información o recalcula las UV a partir de los puntos en el script. El material expone el mismo núcleo blanco, cian y halo de V1. [Etapas de un relámpago, NWS](https://www.weather.gov/safety/lightning-science-slow-motion-flashes).
+
+### Editar la simulación y regenerar los atlas
+
+1. Abre [Lumenari_SmokeDevelopment_V2.blend](../Source~/Lumenari_SmokeDevelopment_V2.blend). Usa el selector de escenas para elegir **Dark Explosion Smoke** o **Frozen Vapor**. En **Mantaflow Gas Domain**, ajusta resolución, flotabilidad, vorticidad y disipación. **Smoke pulse** controla densidad, velocidad inicial y fotogramas de emisión. **Eddies** define los dos tamaños de turbulencia. Conserva **Fixed atlas camera** para mantener el encuadre durante cada secuencia.
+2. Para previsualizar en Blender, asigna una carpeta de caché diferente a cada dominio y pulsa **Bake Data**. La fuente conserva los ajustes de ambos dominios. El repo contiene los atlas y el procedimiento, mientras la caché OpenVDB se genera localmente. [Dominios de gas de Blender 4.5](https://docs.blender.org/UATEST/manual/en/4.5/physics/fluid/type/domain/settings.html).
+3. Guarda las ediciones y, desde la raíz del proyecto en PowerShell, ejecuta el siguiente comando. El script hornea ambos dominios, proyecta las densidades y actualiza las texturas. Usa una carpeta de caché nueva para cada iteración que quieras conservar.
+
+```powershell
+$vd = (Resolve-Path 'Assets/LumenariArena/VFX/VisualDevelopment').Path
+& 'C:/Program Files/Blender Foundation/Blender 4.5/blender.exe' -b "$vd/Source~/Lumenari_SmokeDevelopment_V2.blend" -t 7 --python-exit-code 1 --python "$vd/Source~/mantaflow_studies.py" -- $vd "$env:TEMP/LumenariSmokeEdit" --use-open-file
+```
+
+Con **Texture Sheet Animation** en 8×8, cada atlas tiene 64 celdas de 224 px y conserva el mismo encuadre y exposición en todos los frames. Los atlas lineales guardan sombreado en R, entrada de luz interna en G y opacidad en A. La variante gris alimenta la comparación nativa **URP Particles Lit**. Ajusta **Emission**, **Color over Lifetime**, **Size over Lifetime** y **Limit Velocity over Lifetime** por separado en **Core Smoke**, **Outer Billows**, **Ground Roll** y **Residual**. La luz local y la iluminación interna simulada comparten la curva del componente **Smoke Study Light**. El material dedicado suaviza el contacto mediante Depth Texture cuando la cámara la suministra. Su dispersión es una aproximación a partir de densidad horneada. [URP Particles Lit](https://docs.unity.cn/6000.0/Documentation/Manual/urp/particles-lit-shader.html).
+
+[Previsualización V2 a velocidad normal y al 25 %](VD_Electricidad_y_Humo_V2.mp4) · [Comparación de fotogramas](VD_Electricidad_y_Humo_V2.png)
+
+## 7C.2-R2A.2 · Humo de explosión y vapor V3
+
+En la estación **4**, el humo V2 está a la izquierda, **DarkSmoke V3** en el centro y **FrozenVapor V3** a la derecha. Puedes activar **FrozenVapor V2** y desactivar V3 en el Inspector para comparar el vapor. Mantén Bloom apagado al comparar bordes y valores. Las flechas conservan la órbita y **L** cambia la luz blanca. Para aislar la luz blanca, desactiva la luz cian y el componente **Smoke Study Light** antes de entrar en Play Mode.
+
+**Blender.** Abre [Lumenari_SmokeDevelopment_V3.blend](../Source~/Lumenari_SmokeDevelopment_V3.blend). Selecciona **Pyro Explosion** o **Frozen Ground Drift** en el menú de escenas. En **Smoke Domain**, ajusta Vorticity, Buoyancy, Dissolve y Resolution. En **Emitters / Frozen Vapor**, modifica Density, Initial Velocity y los fotogramas de Flow. En **Force Fields**, ajusta las curvas de fuerza de los tres remolinos. **Ground deflector** define la reacción baja. **Lighting** controla los renders de revisión de Cycles. La luz en Unity se reconstruye con mapas de transferencia en seis direcciones y conserva sus propios parámetros.
+
+Guarda el archivo y hornea de nuevo con [pyro_studies.py](../Source~/pyro_studies.py). Asigna una carpeta nueva de caché cuando quieras conservar otro bake. Para recalcular solo los atlas desde una caché existente, omite **--bake** y pasa la misma carpeta. **--review** recibe una ruta opcional para los renders de comparación.
+
+```powershell
+$vd = (Resolve-Path 'Assets/LumenariArena/VFX/VisualDevelopment').Path
+& 'C:/Program Files/Blender Foundation/Blender 4.5/blender.exe' -b "$vd/Source~/Lumenari_SmokeDevelopment_V3.blend" -t 8 --python-exit-code 1 --python "$vd/Source~/pyro_studies.py" -- $vd "$env:TEMP/LumenariSmokeV3Edit" --bake --atlases
+```
+
+**Atlas.** Cada pareja guarda +X/+Y/+Z en RGB del mapa Positive y −X/−Y/−Z en RGB del Negative, con ejes relativos a la cámara de horneado. A de Positive guarda cobertura óptica recta y A de Negative guarda profundidad media. Usa lineal, alfa de entrada, clamp, bilineal, sin mipmaps, sin compresión y sin reescalado NPOT. El shader interpola fotogramas ponderando el color por su cobertura y conserva el alfa recto para la mezcla. El guion añade margen transparente e introduce un desvanecimiento del dominio y del recorte de cámara. La referencia gris de Particles Lit contiene una sola celda con la misma cobertura. [Six Way en URP](https://docs.unity.com/en-us/engine/6000.0/manual/materials-and-shaders/built-in/shaders-in-universalrp/prebuilt-shader-graphs-urp) · [Flujo de horneado Six Way](https://unity.com/blog/engine-platform/realistic-smoke-with-6-way-lighting-in-vfx-graph).
+
+**Unity.** Edita por separado Explosion Core, Secondary Billows, Ground Roll, Residual Smoke y las tres capas de vapor. **Texture Sheet Animation** controla el ritmo 6×6 y **Limit Velocity over Lifetime** la desaceleración. **Optical Density**, **Opacity** y **Contact Feather** cambian cobertura y contacto. **White key gain** y **Ambient fill** cambian contraste. Edita el rango, posición y curva de **Smoke Study Light** para mover el acento cian. El prefab sigue usando partículas orientadas a cámara y profundidad aparente horneada. La vista cenital extrema depende de esa aproximación.
+
+[Diagnóstico V2](VD_Diagnostico_Humo_V2.png) · [Comparación V3](VD_Pyro_y_Vapor_V3.png) · [Seis direcciones y Particles Lit](VD_Pyro_Luz_Direccional_V3.png) · [Vídeo de 12,3 s](VD_Pyro_y_Vapor_V3.mp4)
+
+## 7C.2-R2B · Ondas y Glacial Spear V4
+
+**Ondas.** Pulsa **5** en Lumenari_VFXVisualDevelopment. Los tres prefabs están en **VisualDevelopment/Prefabs**. Su normal es el eje local +Z. En **Anime Shockwave**, ajusta **Radius**, **Duration**, **Width**, **Intensity**, **Color**, **Surface Offset** y las curvas de expansión, grosor, opacidad, emisión y disolución. **Contracting** invierte el radio para la carga. El grosor atenúa las zonas externas de las pinceladas mediante su máscara. El domo usa bandas abiertas sin distorsión. La onda terrestre usa Smoke/Vapor V3 con una sola reproducción; el reinicio de demostración está en **Shockwave Exhibit**.
+
+**Comparar Glacial Spear.** Abre **Lumenari_VFXLab**, selecciona el jugador y activa o desactiva **Use Anime Study** en **Glacial Spear Vfx**. Activado usa Charge/Beam V4, desactivado recupera Charge/Beam V3 si **Use Cinematic V3** sigue activo. Los dos modos comparten el impacto V3 y los WAV anteriores. **E** inicia el hechizo durante el Windup existente de 0,80 s. Conserva el encuadre al comparar.
+
+**Editar carga y haz.** Los dos prefabs V4 están en **VFX/Prefabs**. En **Anime Spear Charge** edita la curva **Mass** y la potencia de luz. Desactiva nodos individuales para separar núcleo, tintas, electricidad, compresión, fragmentos, vapor y audio. En cada **Lightning Propagation** puedes editar semilla, cadencia y propagación. En **Anime Spear Span**, **Connect To Release** muestra el tramo desde el origen registrado hasta el frente. Desactívalo para usar **Trailing Length** (8,8 m). **Impact Persistence** (0,15 s) y **Dissipation** actúan sobre el efecto visual tras el contacto. **Axial Width** estrecha el perfil cuando la cámara mira casi a lo largo del disparo. Ese control actúa sobre el grosor visible y conserva dirección, longitud y colisión.
+
+[Comparación V3/V4](../../../Documentation/GlacialSpear_AnimeV4_Comparacion.png) · [Previsualización](../../../Documentation/GlacialSpear_AnimeV4_Preview.mp4). El vídeo muestra las tres ondas, ambos disparos en tierra, un perfil diagnóstico separado, el disparo desde vuelo y la repetición aérea al 25 %. La comparación principal usa la cámara de gameplay. El vídeo se capturó sin una pista de audio.

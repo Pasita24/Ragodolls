@@ -48,7 +48,7 @@ namespace LumenariArena
             float step = speed * Time.fixedDeltaTime;
             if (Sweep(before, spell.radius, direction, step, mask, owner, out var hit, team))
             {
-                Resolve(hit.collider, hit.point, hit.normal);
+                Resolve(hit.collider, hit.point, hit.normal, before + direction * hit.distance);
                 return;
             }
             transform.position = before + direction * step;
@@ -60,12 +60,12 @@ namespace LumenariArena
             {
                 if (!Valid(hit, owner, team))
                     continue;
-                Resolve(hit, hit.ClosestPoint(transform.position), -direction);
+                Resolve(hit, hit.ClosestPoint(transform.position), -direction, transform.position);
                 return;
             }
         }
 
-        private void Resolve(Collider collider, Vector3 point, Vector3 normal)
+        private void Resolve(Collider collider, Vector3 point, Vector3 normal, Vector3 projectileFront)
         {
             spent = true;
             var body = collider.attachedRigidbody;
@@ -74,6 +74,7 @@ namespace LumenariArena
                 health.Apply(new DamageInfo(damage, point, direction, spell.impulse, spell.reaction, body));
             else if (body && !body.isKinematic)
                 body.AddForceAtPosition(direction * spell.impulse, point, ForceMode.Impulse);
+            if (frozenBeam) frozenBeam.FinishVisual(projectileFront);
             lab.ShowProjectileImpact(spell, collider, point, normal, layered, frozenBeam);
             if (layered)
                 layered.Finish();
