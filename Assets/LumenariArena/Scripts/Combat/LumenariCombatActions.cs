@@ -34,7 +34,10 @@ namespace LumenariArena
 
         public bool DodgePlaying { get; private set; }
         public HealthComponent Health => playerHealth;
-        public bool TryNova() => !DodgePlaying && TryCast(frostNova, ref novaReady);
+        [SerializeField] private LumenariPlayerController groundedNovaMotor;
+        private bool NovaGroundAllowed => !groundedNovaMotor || groundedNovaMotor.CanCastGroundNova;
+        public void RequireGroundForNova(LumenariPlayerController motor) => groundedNovaMotor = motor;
+        public bool TryNova() => NovaGroundAllowed && !DodgePlaying && TryCast(frostNova, ref novaReady);
         public bool TrySpear() => !DodgePlaying && TryCast(glacialSpear, ref spearReady);
 
         public void ConfigureActions(SpellDefinition nova, SpellDefinition spear, SpellDefinition trainer,
@@ -79,7 +82,12 @@ namespace LumenariArena
                 main.startColor = new Color(.37f, .77f, 1, .7f);
             }
             if (actionLayer >= 0)
-                animator.Play(DodgePose, actionLayer, 0);
+            {
+                var motor = GetComponent<LumenariPlayerController>();
+                bool airborne = motor && motor.Mode == LumenariPlayerController.MovementMode.Flying;
+                int pose = Animator.StringToHash(airborne ? "Combat Action.AirDodgePolish" : "Combat Action.GroundDodgePolish");
+                animator.Play(animator.HasState(actionLayer, pose) ? pose : DodgePose, actionLayer, 0);
+            }
             return true;
         }
 

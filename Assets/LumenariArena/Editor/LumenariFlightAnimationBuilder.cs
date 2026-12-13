@@ -12,20 +12,23 @@ namespace LumenariArena
         internal const string Character = LumenariGameplayBuilder.Root + "/Characters/Lumenari";
         internal const string Flight = Character + "/Animations/Flight/";
 
+        private bool IsPolishClip => assetPath.StartsWith(Character + "/Animations/Polish/", StringComparison.Ordinal) &&
+            assetPath.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);
+
         private bool IsFlightClip => assetPath.StartsWith(Flight, StringComparison.Ordinal) &&
             assetPath.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);
 
         private void OnPreprocessModel()
         {
-            if (!IsFlightClip)
+            if (!IsFlightClip && !IsPolishClip)
                 return;
 
             var importer = (ModelImporter)assetImporter;
             var reference = (ModelImporter)AssetImporter.GetAtPath(Character + "/Models/SK_LumenariGelido.fbx");
             importer.animationType = ModelImporterAnimationType.Generic;
             importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
-            importer.globalScale = reference.globalScale;
-            importer.useFileScale = reference.useFileScale;
+            importer.globalScale = reference ? reference.globalScale : .9921163f;
+            importer.useFileScale = !reference || reference.useFileScale;
             importer.preserveHierarchy = true;
             importer.bakeAxisConversion = true;
             importer.optimizeGameObjects = false;
@@ -37,12 +40,14 @@ namespace LumenariArena
 
         private void OnPostprocessAnimation(GameObject root, AnimationClip clip)
         {
-            if (!IsFlightClip)
+            if (!IsFlightClip && !IsPolishClip)
                 return;
 
             clip.name = Path.GetFileNameWithoutExtension(assetPath);
             var settings = AnimationUtility.GetAnimationClipSettings(clip);
-            settings.loopTime = true;
+            settings.loopTime = IsFlightClip || clip.name.EndsWith("_Polish", StringComparison.Ordinal) ||
+                clip.name == "AN_Lumenari_FastDescent" || clip.name == "AN_Lumenari_FastFlight_V3" ||
+                (clip.name.StartsWith("AN_Lumenari_Fly", StringComparison.Ordinal) && clip.name.EndsWith("_V2", StringComparison.Ordinal));
             settings.loopBlend = false;
             settings.keepOriginalPositionXZ = true;
             settings.keepOriginalPositionY = true;
@@ -51,7 +56,11 @@ namespace LumenariArena
 
             // Los FBX contienen huesos. El clip Idle aporta los bindings
             // de la camisa y el correctivo estático de agarre.
-            var idle = AssetDatabase.LoadAssetAtPath<AnimationClip>(Character + "/Animations/Idle.anim");
+            const string idlePath = Character + "/Animations/Idle.anim";
+            context.DependsOnArtifact(idlePath);
+            var idle = AssetDatabase.LoadAssetAtPath<AnimationClip>(idlePath);
+            if (!idle)
+                return;
             foreach (var binding in AnimationUtility.GetCurveBindings(idle))
             {
                 if (binding.type != typeof(SkinnedMeshRenderer))

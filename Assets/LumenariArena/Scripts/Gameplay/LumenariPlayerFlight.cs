@@ -5,7 +5,7 @@ namespace LumenariArena
 {
     public sealed partial class LumenariPlayerController
     {
-        public enum MovementMode { Grounded, Takeoff, Flying, Landing, Dead }
+        public enum MovementMode { Grounded, Takeoff, Flying, Landing, Dead, FastDescent }
 
         [Header("Flight")]
         [SerializeField] private bool enableFlight;
@@ -23,7 +23,7 @@ namespace LumenariArena
         private float takeoffTime, groundStepOffset;
         public MovementMode Mode { get; private set; }
         public Vector3 ActualVelocity { get; private set; }
-        private bool Airborne => Mode == MovementMode.Takeoff || Mode == MovementMode.Flying || Mode == MovementMode.Landing;
+        private bool Airborne => Mode == MovementMode.Takeoff || Mode == MovementMode.Flying || Mode == MovementMode.Landing || Mode == MovementMode.FastDescent;
 
         public void EnableFlight(bool enabled)
         {
@@ -42,12 +42,16 @@ namespace LumenariArena
 
         private void ReadFlightMode()
         {
-            if (!enableFlight || !captured || Mode == MovementMode.Dead || attacking || (combat && combat.DodgePlaying))
+            if (!enableFlight || !captured || Mode == MovementMode.Dead || Mode == MovementMode.FastDescent ||
+                IsRecovering || attacking || (combat && combat.DodgePlaying))
                 return;
 
+            if (ReadFastDescent())
+                return;
             bool toggle = toggleFlight.WasPressedThisFrame();
             if ((toggle || ascend.WasPressedThisFrame()) && Mode == MovementMode.Grounded && IsGrounded)
             {
+                ClearDescent();
                 Mode = MovementMode.Takeoff;
                 controller.stepOffset = 0;
                 takeoffTime = 0f;
@@ -55,7 +59,10 @@ namespace LumenariArena
                 return;
             }
             if (toggle && (Mode == MovementMode.Flying || Mode == MovementMode.Takeoff))
+            {
+                ClearDescent();
                 Mode = MovementMode.Landing;
+            }
             else if (toggle && Mode == MovementMode.Landing)
                 Mode = MovementMode.Flying;
         }
@@ -66,6 +73,11 @@ namespace LumenariArena
             Vector3 forward = orbitCamera ? orbitCamera.ViewForward : orientation * Vector3.forward;
             var right = orientation * Vector3.right;
             float speed = sprinting ? fastFlightSpeed : flightSpeed;
+            if (Mode == MovementMode.FastDescent)
+            {
+                MoveFastDescent(orientation * new Vector3(direction.x, 0, direction.y) * speed, dt);
+                return;
+            }
             float vertical = captured && !attacking ? (ascend.IsPressed() ? 1f : 0f) - (descend.IsPressed() ? 1f : 0f) : 0f;
             Vector3 target = Vector3.ClampMagnitude((forward * direction.y + right * direction.x) * speed +
                 Vector3.up * (vertical * (vertical < 0 ? descendSpeed : ascendSpeed)), speed) * CombatSpeedScale;
@@ -134,12 +146,13 @@ namespace LumenariArena
             if (flightPresentation)
                 flightPresentation.Present(animator, Airborne, Airborne && !attacking,
                     transform.InverseTransformDirection(ActualVelocity), transform.InverseTransformDirection(requestedVelocity),
-                    flightSpeed, fastFlightSpeed, ascendSpeed, descendSpeed, dt);
+                    flightSpeed, fastFlightSpeed, ascendSpeed, descendSpeed, dt, motionReview, Mode == MovementMode.Flying && run.IsPressed());
         }
 
         private void ResetFlight()
         {
             Mode = MovementMode.Grounded;
+            ClearDescent();
             takeoffTime = 0f;
             ActualVelocity = Vector3.zero;
             if (flightPresentation)

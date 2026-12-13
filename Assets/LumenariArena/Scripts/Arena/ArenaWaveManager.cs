@@ -41,6 +41,8 @@ namespace LumenariArena
         [field: SerializeField] public int Eliminated { get; private set; }
         [field: SerializeField] public int TotalSpawned { get; private set; }
         public int Corpses => corpses.Count;
+        public bool IsFinished => State == EncounterState.Victory || State == EncounterState.Defeat;
+        public IEnumerable<EnemyAI> LiveEnemies => living.Keys;
 
         private sealed class Tracked
         {

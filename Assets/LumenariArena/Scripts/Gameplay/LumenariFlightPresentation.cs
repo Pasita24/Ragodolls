@@ -33,7 +33,7 @@ namespace LumenariArena
         }
 
         public void Present(Animator animator, bool airborne, bool lean, Vector3 localVelocity, Vector3 desired,
-            float cruise, float sprint, float ascent, float descent, float dt)
+            float cruise, float sprint, float ascent, float descent, float dt, LumenariMotionReview review = null, bool fast = false)
         {
             animator.SetBool(IsFlying, airborne);
             var planar = Vector2.ClampMagnitude(new Vector2(localVelocity.x, localVelocity.z) / cruise, 1f);
@@ -50,7 +50,10 @@ namespace LumenariArena
             float response = 1f - Mathf.Exp(-leanResponse * dt);
             bank = Mathf.Lerp(bank, lean ? -maximumBankAngle * Mathf.Clamp(lateral, -1f, 1f) : 0, response);
             pitch = Mathf.Lerp(pitch, lean ? maximumPitchAngle * Mathf.Clamp(longitudinal, -1f, 1f) : 0, response);
-            visualRoot.localRotation = neutral * Quaternion.Euler(pitch, 0, bank);
+            float visualPitch = pitch, visualBank = bank;
+            if (review)
+                review.PresentFast(fast, localVelocity, dt, ref visualPitch, ref visualBank);
+            visualRoot.localRotation = neutral * Quaternion.Euler(visualPitch, 0, visualBank);
 
             if (airborne != effectsPlaying)
             {

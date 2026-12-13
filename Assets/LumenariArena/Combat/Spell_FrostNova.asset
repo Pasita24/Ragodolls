@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   damage: 25
   cooldown: 5
-  castTime: 0.45
+  castTime: 0.72
   recovery: 0.14
   projectileSpeed: 25
   lifetime: 4

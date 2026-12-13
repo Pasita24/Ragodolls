@@ -18,6 +18,8 @@ Shader "Lumenari/Stylized Frost"
         _EmissionColor ("Emission Color", Color) = (0,0,0,1)
         _Emission ("Emission Strength", Range(0,2)) = 0
         _UnlitFace ("Unlit Face", Range(0,1)) = 0
+        _EyeAtlasRect ("Eye Atlas Rect", Vector) = (1,1,0,0)
+        _EyeBlink ("Eye Closure", Range(0,1)) = 0
         _EyeMap ("Eye Projection", Range(0,1)) = 0
         _EyeUV ("Eye UV Channel", Range(0,1)) = 0
         _EyeFaceColor ("Face Background", Color) = (.016,.023,.039,1)
@@ -41,7 +43,8 @@ Shader "Lumenari/Stylized Frost"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             CBUFFER_START(UnityPerMaterial)
-                float4 _BaseMap_ST;
+                float4 _BaseMap_ST, _EyeAtlasRect;
+                half _EyeBlink;
                 half4 _BaseColor, _ShadowColor, _HighlightColor, _RimColor, _EmissionColor, _EyeFaceColor;
                 half _ShadowEdge, _ShadowSoftness, _LightEdge, _LightSoftness, _Rim, _RimPower;
                 half _Specular, _Smoothness, _Emission, _UnlitFace, _EyeMap, _EyeUV, _Cutoff;
@@ -80,8 +83,12 @@ Shader "Lumenari/Stylized Frost"
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
                 if (_EyeMap > .5)
                 {
-                    float2 inside = step(0, input.uv) * step(input.uv, 1);
-                    half mask = tex.a * inside.x * inside.y;
+                    float2 eye = input.uv;
+                    eye.y = (eye.y - .5) / max(1 - _EyeBlink, .025) + .5;
+                    float2 inside = step(0, eye) * step(eye, 1);
+                    tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, saturate(eye) * _EyeAtlasRect.xy + _EyeAtlasRect.zw);
+                    half atlasAlpha = _EyeAtlasRect.x < .99 ? saturate((tex.a - .35) / .59) : tex.a;
+                    half mask = atlasAlpha * inside.x * inside.y;
                     return half4(MixFog(lerp(_EyeFaceColor.rgb, tex.rgb, mask), input.fog), 1);
                 }
                 clip(tex.a - _Cutoff);

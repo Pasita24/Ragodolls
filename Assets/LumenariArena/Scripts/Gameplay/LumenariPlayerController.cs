@@ -29,6 +29,10 @@ namespace LumenariArena
         private static readonly int AttackState = Animator.StringToHash("Base Layer.Attack");
         private static readonly int GroundState = Animator.StringToHash("Base Layer.GroundLocomotion");
 
+        [SerializeField] private LumenariMotionReview motionReview;
+        public void SetMotionReview(LumenariMotionReview review) => motionReview = review;
+
+        private LumenariLockOn lockOn;
         private InputActionMap input;
         private InputAction move, look, run, attack, aim, die, reset, releaseCursor;
         private Vector3 spawnPosition, requestedVelocity;
@@ -70,6 +74,7 @@ namespace LumenariArena
             die = input.AddAction("Die", InputActionType.Button, "<Keyboard>/k");
             reset = input.AddAction("Reset", InputActionType.Button, "<Keyboard>/r");
             releaseCursor = input.AddAction("ReleaseCursor", InputActionType.Button, "<Keyboard>/escape");
+            lockOn = GetComponent<LumenariLockOn>();
             BindFlight();
             BindCombat();
         }
@@ -126,7 +131,9 @@ namespace LumenariArena
                 attackPressed = false;
             }
 
-            bool aiming = captured && aim.IsPressed() && !dead && !attacking;
+            if (lockOn && captured && !dead && aim.WasPressedThisFrame())
+                lockOn.Toggle();
+            bool aiming = !lockOn && captured && aim.IsPressed() && !dead && !attacking;
             if (orbitCamera)
                 orbitCamera.Orbit(captured ? look.ReadValue<Vector2>() : Vector2.zero, aiming);
             float cameraYaw = orbitCamera ? orbitCamera.Yaw : transform.eulerAngles.y;
@@ -141,12 +148,12 @@ namespace LumenariArena
 
             UpdateAttackState();
             ReadFlightMode();
-            bool mayAttack = (Mode == MovementMode.Grounded && IsGrounded) ||
+            bool mayAttack = (Mode == MovementMode.Grounded && IsGrounded && !IsRecovering) ||
                 (Mode == MovementMode.Flying && flightPresentation);
             if (!combat && attackPressed && !dead && !attacking && mayAttack)
                 StartAttack(cameraYaw);
 
-            Vector2 direction = captured && (!aiming || Airborne || combat) && !attacking && !dead
+            Vector2 direction = captured && (!aiming || Airborne || combat) && !attacking && !dead && !IsRecovering
                 ? Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f)
                 : Vector2.zero;
             ReadCombat(attackPressed, mayAttack, direction, cameraYaw);
@@ -159,6 +166,15 @@ namespace LumenariArena
                 MoveGround(direction, cameraYaw, run.IsPressed(), dt);
             if (attacking)
                 Face(attackYaw, dt);
+            else if (!dead && combat && combat.IsCasting && (!motionReview || (combat.VisualCast != 1 && !combat.UsesSpearPose)) && lockOn && lockOn.Selected)
+            {
+                Vector3 flat = Vector3.ProjectOnPlane(lockOn.Selected.AimTarget.position - transform.position, Vector3.up);
+                if (flat.sqrMagnitude > .09f)
+                    Face(Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg, dt);
+            }
+            else if (motionReview && !dead)
+                Face(motionReview.Face(cameraYaw, ActualVelocity, !Airborne && IsGrounded, Airborne,
+                    run.IsPressed(), direction.sqrMagnitude < .02f, dt), dt);
             else if ((aiming || Airborne) && !dead)
                 Face(cameraYaw, dt);
             else if (!dead && requestedVelocity.sqrMagnitude > .025f)
@@ -217,7 +233,12 @@ namespace LumenariArena
         private void Die()
         {
             dead = true;
+            if (motionReview)
+                motionReview.ResetPose();
+            if (lockOn)
+                lockOn.Clear();
             Mode = MovementMode.Dead;
+            ClearDescent();
             if (combat)
                 combat.CancelMovementAction();
             attacking = false;
@@ -231,6 +252,8 @@ namespace LumenariArena
 
         private void ResetPlayer()
         {
+            if (lockOn)
+                lockOn.Clear();
             controller.enabled = false;
             transform.SetPositionAndRotation(spawnPosition, spawnRotation);
             controller.enabled = true;

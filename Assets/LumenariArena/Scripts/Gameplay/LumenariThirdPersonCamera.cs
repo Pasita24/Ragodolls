@@ -26,6 +26,13 @@ namespace LumenariArena
         private float armLength;
         private float framing;
         private bool aiming;
+        [SerializeField] private LumenariLockOn lockOn;
+        [SerializeField, Range(0, 30)] private float lockYawAssist = 16f;
+        [SerializeField, Range(0, 30)] private float lockPitchAssist = 14f;
+        [SerializeField, Min(.01f)] private float lockSmoothTime = .20f;
+        private Vector2 lookBias, biasVelocity;
+
+        public void SetLockOn(LumenariLockOn targetLock) => lockOn = targetLock;
 
         public float Yaw => yaw;
         public Vector3 ViewForward => ViewRotation * Vector3.forward;
@@ -51,6 +58,7 @@ namespace LumenariArena
             yaw = heading;
             pitch = 12f;
             aiming = false;
+            lookBias = biasVelocity = Vector2.zero;
             framing = 0f;
             pivot = target.position;
             followVelocity = Vector3.zero;
@@ -88,7 +96,21 @@ namespace LumenariArena
 
             // Entra de inmediato y suaviza la salida de la colisión.
             armLength = armLength >= allowed ? allowed : Mathf.MoveTowards(armLength, allowed, dt * 8f);
-            transform.SetPositionAndRotation(pivot + ray * armLength, rotation);
+            Vector3 position = pivot + ray * armLength;
+            Vector2 requestedBias = Vector2.zero;
+            if (lockOn && lockOn.TryGetTarget(out var aim))
+            {
+                Vector3 towards = Vector3.Lerp(pivot, aim.position, .60f) - position;
+                float horizontal = new Vector2(towards.x, towards.z).magnitude;
+                if (horizontal > .25f)
+                    requestedBias.x = Mathf.Clamp(Mathf.DeltaAngle(yaw, Mathf.Atan2(towards.x, towards.z) * Mathf.Rad2Deg),
+                        -lockYawAssist, lockYawAssist);
+                requestedBias.y = Mathf.Clamp(-Mathf.Atan2(towards.y, horizontal) * Mathf.Rad2Deg - pitch,
+                    -lockPitchAssist, lockPitchAssist);
+            }
+            if (dt > 0)
+                lookBias = Vector2.SmoothDamp(lookBias, requestedBias, ref biasVelocity, lockSmoothTime, Mathf.Infinity, dt);
+            transform.SetPositionAndRotation(position, Quaternion.Euler(pitch + lookBias.y, yaw + lookBias.x, 0));
         }
     }
 }

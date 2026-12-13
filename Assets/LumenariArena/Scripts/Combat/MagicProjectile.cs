@@ -11,6 +11,8 @@ namespace LumenariArena
         private float expires;
         private LayerMask mask;
         private bool spent;
+        private IceBoltTravelVfx layered;
+        private GlacialSpearBeamVfx frozenBeam;
         private CombatTeam team;
         public Vector3 Direction => direction;
         public CombatTeam SourceTeam => team;
@@ -19,6 +21,8 @@ namespace LumenariArena
         public void Launch(SpellDefinition definition, Transform source, LumenariCombat combat,
             Vector3 heading, LayerMask collisionMask, float? damageOverride = null, float? speedOverride = null)
         {
+            layered = GetComponent<IceBoltTravelVfx>();
+            frozenBeam = GetComponent<GlacialSpearBeamVfx>();
             spell = definition; owner = source; lab = combat; direction = heading;
             var sourceHealth = source ? source.GetComponentInParent<HealthComponent>() : null;
             team = sourceHealth ? sourceHealth.Team : CombatTeam.Neutral;
@@ -34,6 +38,8 @@ namespace LumenariArena
             if (Time.time >= expires)
             {
                 spent = true;
+                if (layered)
+                    layered.Finish();
                 Destroy(gameObject);
                 return;
             }
@@ -42,7 +48,7 @@ namespace LumenariArena
             float step = speed * Time.fixedDeltaTime;
             if (Sweep(before, spell.radius, direction, step, mask, owner, out var hit, team))
             {
-                Resolve(hit.collider, hit.point);
+                Resolve(hit.collider, hit.point, hit.normal);
                 return;
             }
             transform.position = before + direction * step;
@@ -54,12 +60,12 @@ namespace LumenariArena
             {
                 if (!Valid(hit, owner, team))
                     continue;
-                Resolve(hit, hit.ClosestPoint(transform.position));
+                Resolve(hit, hit.ClosestPoint(transform.position), -direction);
                 return;
             }
         }
 
-        private void Resolve(Collider collider, Vector3 point)
+        private void Resolve(Collider collider, Vector3 point, Vector3 normal)
         {
             spent = true;
             var body = collider.attachedRigidbody;
@@ -68,8 +74,9 @@ namespace LumenariArena
                 health.Apply(new DamageInfo(damage, point, direction, spell.impulse, spell.reaction, body));
             else if (body && !body.isKinematic)
                 body.AddForceAtPosition(direction * spell.impulse, point, ForceMode.Impulse);
-            lab.ShowEffect(spell.impact, point, Quaternion.identity, spell.effectDuration, Vector3.one);
-            lab.PlayImpact(point);
+            lab.ShowProjectileImpact(spell, collider, point, normal, layered, frozenBeam);
+            if (layered)
+                layered.Finish();
             Destroy(gameObject);
         }
 

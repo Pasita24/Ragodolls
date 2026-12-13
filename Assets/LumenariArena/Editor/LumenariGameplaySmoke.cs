@@ -14,6 +14,9 @@ namespace LumenariArena
     internal static class LumenariGameplaySmoke
     {
         private const string Running = "Lumenari.GameplaySmoke";
+        private const string AnimationReview = "Lumenari.ReviewR1";
+        private const string CharacterPolish = "Lumenari.CharacterPolishSmoke";
+        private const string Polish = "Lumenari.ArenaPolishSmoke";
         private const string Arena = "Lumenari.ArenaSmoke";
         private const string Enemies = "Lumenari.EnemySmoke";
         private const string Combat = "Lumenari.CombatSmoke";
@@ -63,13 +66,70 @@ namespace LumenariArena
             StartTest(LumenariArenaBuilder.ScenePath, false, arena: true);
         }
 
-        private static void StartTest(string scene, bool flight, bool combat = false, bool enemies = false, bool arena = false)
+        public static void BuildPolishAndTest()
+        {
+            LumenariArenaPolishBuilder.Apply();
+            StartTest(LumenariArenaBuilder.ScenePath, false, polish: true);
+        }
+
+        public static void BuildCharacterPolishAndTest()
+        {
+            LumenariCharacterPolishBuilder.Build();
+            StartTest(LumenariCharacterPolishBuilder.Lab, false, characterPolish: true);
+        }
+
+        public static void BuildAnimationReviewAndTest()
+        {
+            LumenariAnimationRevisionBuilder.Apply();
+            StartTest(LumenariCharacterPolishBuilder.Lab, false, review: 1);
+        }
+
+        public static void BuildMotionReviewAndTest()
+        {
+            LumenariMotionReviewBuilder.Apply();
+            StartTest(LumenariCharacterPolishBuilder.Lab, false, review: 3);
+        }
+
+        public static void BuildNovaReviewAndTest()
+        {
+            LumenariNovaReviewBuilder.Apply();
+            StartTest(LumenariCharacterPolishBuilder.Lab, false, review: 4);
+        }
+
+        public static void BuildSpearReviewAndTest()
+        {
+            LumenariSpearReviewBuilder.Apply();
+            StartTest(LumenariCharacterPolishBuilder.Lab, false, review: 5);
+        }
+
+        public static void BuildIceBoltVfxAndTest()
+        {
+            LumenariIceBoltVfxBuilder.Build();
+            StartTest(LumenariIceBoltVfxBuilder.Lab, false, review: 7);
+        }
+
+        public static void BuildFrozenSpearVfxAndTest()
+        {
+            LumenariGlacialSpearVfxBuilder.Build();
+            StartTest(LumenariIceBoltVfxBuilder.Lab, false, review: 9);
+        }
+
+        public static void BuildCinematicSpearAndTest()
+        {
+            LumenariCinematicSpearBuilder.Build();
+            StartTest(LumenariIceBoltVfxBuilder.Lab, false, review: 11);
+        }
+
+        private static void StartTest(string scene, bool flight, bool combat = false, bool enemies = false, bool arena = false, bool polish = false, bool characterPolish = false, int review = 0)
         {
             EditorSceneManager.OpenScene(scene);
             SessionState.SetBool(Flight, flight);
             SessionState.SetBool(Combat, combat);
             SessionState.SetBool(Enemies, enemies);
             SessionState.SetBool(Arena, arena);
+            SessionState.SetBool(Polish, polish);
+            SessionState.SetBool(CharacterPolish, characterPolish);
+            SessionState.SetInt(AnimationReview, review);
             SessionState.SetBool(Running, true);
             SessionState.SetBool(Failed, false);
             EditorApplication.EnterPlaymode();
@@ -82,7 +142,11 @@ namespace LumenariArena
 
             if (state == PlayModeStateChange.EnteredPlayMode)
             {
-                steps = SessionState.GetBool(Arena, false) ? LumenariArenaSmoke.Verify() :
+                int review = SessionState.GetInt(AnimationReview, 0);
+                steps = review >= 9 ? LumenariFrozenSpearVfxSmoke.Verify(review % 2 == 0, review >= 11) : review >= 7 ? LumenariIceBoltVfxSmoke.Verify(review == 8) : review >= 5 ? LumenariSpearReviewSmoke.Verify(review == 6) : review == 4 ? LumenariNovaReviewSmoke.Verify() : review == 3 ? LumenariMotionReviewSmoke.Verify() : review > 0 ? LumenariAnimationRevisionSmoke.Verify(review == 2) :
+                    SessionState.GetBool(CharacterPolish, false) ? LumenariCharacterPolishSmoke.Verify() :
+                    SessionState.GetBool(Polish, false) ? LumenariArenaPolishSmoke.Verify() :
+                    SessionState.GetBool(Arena, false) ? LumenariArenaSmoke.Verify() :
                     SessionState.GetBool(Enemies, false) ? LumenariEnemySmoke.Verify() :
                     SessionState.GetBool(Combat, false) ? LumenariCombatSmoke.Verify() :
                     SessionState.GetBool(Flight, false) ? LumenariFlightSmoke.Verify() : Verify();
@@ -93,7 +157,27 @@ namespace LumenariArena
             {
                 SessionState.EraseBool(Running);
                 bool failure = SessionState.GetBool(Failed, false);
-                if (Application.isBatchMode && SessionState.GetBool(Arena, false) && !failure)
+                if (Application.isBatchMode && (SessionState.GetInt(AnimationReview, 0) == 1 || SessionState.GetInt(AnimationReview, 0) == 3) && !failure)
+                {
+                    AssetDatabase.Refresh();
+                    EditorApplication.delayCall += () => StartTest(LumenariArenaBuilder.ScenePath, false, review: 2);
+                }
+                else if (Application.isBatchMode && SessionState.GetInt(AnimationReview, 0) == 5 && !failure)
+                    EditorApplication.delayCall += () => StartTest(LumenariArenaBuilder.ScenePath, false, review: 6);
+                else if (Application.isBatchMode && SessionState.GetInt(AnimationReview, 0) == 7 && !failure)
+                    EditorApplication.delayCall += () => StartTest(LumenariArenaBuilder.ScenePath, false, review: 8);
+                else if (Application.isBatchMode && SessionState.GetInt(AnimationReview, 0) == 9 && !failure)
+                    EditorApplication.delayCall += () => StartTest(LumenariArenaBuilder.ScenePath, false, review: 10);
+                else if (Application.isBatchMode && SessionState.GetInt(AnimationReview, 0) == 11 && !failure)
+                    EditorApplication.delayCall += () => StartTest(LumenariArenaBuilder.ScenePath, false, review: 12);
+                else if (Application.isBatchMode && SessionState.GetBool(CharacterPolish, false) && !failure)
+                {
+                    AssetDatabase.Refresh();
+                    EditorApplication.delayCall += () => StartTest(LumenariArenaBuilder.ScenePath, false, polish: true);
+                }
+                else if (Application.isBatchMode && SessionState.GetBool(Polish, false) && !failure)
+                    EditorApplication.delayCall += () => StartTest(LumenariArenaBuilder.ScenePath, false, arena: true);
+                else if (Application.isBatchMode && SessionState.GetBool(Arena, false) && !failure)
                     EditorApplication.delayCall += () => StartTest(LumenariEnemyLabBuilder.ScenePath, false, enemies: true);
                 else if (Application.isBatchMode && SessionState.GetBool(Enemies, false) && !failure)
                     EditorApplication.delayCall += () => StartTest(LumenariCombatLabBuilder.ScenePath, false, true);
