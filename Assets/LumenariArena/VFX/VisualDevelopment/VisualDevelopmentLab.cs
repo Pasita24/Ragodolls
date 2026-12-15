@@ -62,6 +62,8 @@ namespace LumenariArena.VisualDevelopment
             if(input.digit3Key.wasPressedThisFrame) Show(2);
             if(input.digit4Key.wasPressedThisFrame) Show(3);
             if(input.digit5Key.wasPressedThisFrame && stations.Length>4) Show(4);
+            if(input.digit6Key.wasPressedThisFrame && stations.Length>5) Show(5);
+            if(input.digit7Key.wasPressedThisFrame && stations.Length>6) Show(6);
             if(input.lKey.wasPressedThisFrame) SetLight(lightMode+1);
             if(input.bKey.wasPressedThisFrame) SetBloom(bloom.weight<.1f);
             float horizontal=(input.rightArrowKey.isPressed ? 1 : 0)-(input.leftArrowKey.isPressed ? 1 : 0);

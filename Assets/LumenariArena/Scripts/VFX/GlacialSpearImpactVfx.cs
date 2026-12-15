@@ -12,6 +12,10 @@ namespace LumenariArena
         [SerializeField] private AnimationCurve growth = new AnimationCurve(new Keyframe(0,0),new Keyframe(.42f,.82f),new Keyframe(1,1));
         [SerializeField, Min(0f)] private float dissolveStart = 1.9f, dissolveEnd = 2.82f;
         [SerializeField, Min(.1f)] private float duration = 3.3f;
+        [SerializeField,Min(0)] private float riseDepth;
+        [SerializeField,Min(0)] private float secondaryDelay=.065f;
+        [SerializeField,Min(0)] private float emissionAfterGrowth;
+        private static readonly int Emission = Shader.PropertyToID("_Emission");
         private static readonly int Dissolve = Shader.PropertyToID("_Dissolve");
         private readonly List<Formation> formations = new List<Formation>(24);
         private MaterialPropertyBlock properties;
@@ -23,7 +27,7 @@ namespace LumenariArena
         {
             public Transform mesh;
             public Renderer renderer;
-            public Vector3 scale;
+            public Vector3 scale, root, normal;
             public float delay;
         }
 
@@ -79,7 +83,8 @@ namespace LumenariArena
                 bone.SetPositionAndRotation(contact.point-contact.normal*.025f,rotation);
                 bone.localScale = new Vector3(size.x*.66f,.001f,size.z*.66f);
                 formations.Add(new Formation {mesh=bone,renderer=bone.GetComponent<Renderer>(),scale=size,
-                    delay=delay+i*stagger+(group==secondaryCrystals ? .065f : 0f)});
+                    root=bone.position, normal=contact.normal,
+                    delay=delay+i*stagger+(group==secondaryCrystals ? secondaryDelay : 0f)});
             }
         }
 
@@ -93,6 +98,10 @@ namespace LumenariArena
                 form.mesh.localScale=new Vector3(form.scale.x*Mathf.Lerp(.66f,1f,grown),
                     Mathf.Max(.001f,form.scale.y*grown), form.scale.z*Mathf.Lerp(.66f,1f,grown));
                 float fade=Mathf.InverseLerp(dissolveStart+i*.008f,dissolveEnd+i*.008f,age);
+                if(riseDepth>0)
+                    form.mesh.position=form.root-form.normal*(riseDepth*(1-grown));
+                if(emissionAfterGrowth>0)
+                    properties.SetFloat(Emission,emissionAfterGrowth*(1-fade)*Mathf.Lerp(.66f,1f,grown));
                 properties.SetFloat(Dissolve,fade);
                 form.renderer.SetPropertyBlock(properties);
             }

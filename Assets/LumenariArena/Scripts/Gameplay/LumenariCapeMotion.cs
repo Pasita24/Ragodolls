@@ -46,6 +46,10 @@ namespace LumenariArena
             motor = player; combat = spells; capeBones = bones;
         }
 
+        private LumenariFastFlightVfx fastFlightVfx;
+
+        private void Start() => fastFlightVfx = motor ? motor.GetComponentInChildren<LumenariFastFlightVfx>(true) : null;
+
         private void Awake()
         {
             int count = capeBones.Length;
@@ -136,7 +140,12 @@ namespace LumenariArena
             if (residualMotion)
             {
                 inertia.x -= turn * turnInfluence;
-                inertia.z -= impact + castDrag + (combat.DodgePlaying ? .35f : 0f);
+                var dash = combat.GetComponent<LumenariDashPresentation>();
+                inertia.z -= impact + castDrag;
+                if (dash && dash.UsesV2)
+                    inertia += transform.InverseTransformDirection(dash.CapeFlow);
+                else if (combat.DodgePlaying)
+                    inertia.z -= .35f;
             }
             // Un empuje frontal pequeño expresa el retroceso sin llevar el faldón al torso.
             float recoilTime=(Time.time-spearReleasedAt)/spearRecoilDuration;
@@ -145,6 +154,7 @@ namespace LumenariArena
             Vector3 spearFlow=residualMotion ? transform.InverseTransformDirection(spearRecoilWorld) *
                 (spearRecoilStrength*SpearRecoilWeight) : Vector3.zero;
             var flow = wind + inertia + spearFlow;
+            if (sustainedDrag && fastFlightVfx) flow += transform.InverseTransformDirection(fastFlightVfx.CapeFlow);
             flow.z = Mathf.Min(.19f, flow.z);
             float strength = Mathf.Clamp01(flow.magnitude * 1.4f);
             flow.y -= stylizedGravity * strength;

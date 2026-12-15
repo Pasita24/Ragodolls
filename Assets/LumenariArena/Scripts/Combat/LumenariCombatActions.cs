@@ -74,7 +74,8 @@ namespace LumenariArena
             dodgeReady = Time.time + dodgeCooldown;
             dodgeElapsed = 0;
             playerHealth.Protect(Mathf.Min(invulnerabilityDuration, dodgeDuration));
-            var particles = ShowEffect(dodgeTrail, transform.position + Vector3.up * .65f,
+            var dash = GetComponent<LumenariDashPresentation>();
+            var particles = dash && dash.UsesEffects ? null : ShowEffect(dodgeTrail, transform.position + Vector3.up * .65f,
                 Quaternion.LookRotation(dodgeDirection), .9f, Vector3.one);
             if (particles)
             {
@@ -87,6 +88,11 @@ namespace LumenariArena
                 bool airborne = motor && motor.Mode == LumenariPlayerController.MovementMode.Flying;
                 int pose = Animator.StringToHash(airborne ? "Combat Action.AirDodgePolish" : "Combat Action.GroundDodgePolish");
                 animator.Play(animator.HasState(actionLayer, pose) ? pose : DodgePose, actionLayer, 0);
+            }
+            if (dash && dash.UsesV2)
+            {
+                var motor = GetComponent<LumenariPlayerController>();
+                dash.Begin(transient, dodgeDirection, motor && motor.Mode == LumenariPlayerController.MovementMode.Flying);
             }
             return true;
         }
@@ -107,7 +113,9 @@ namespace LumenariArena
         private void Explode(SpellDefinition spell)
         {
             Vector3 center = transform.position + Vector3.up * .7f;
-            ShowEffect(spell.visual, center, Quaternion.identity, spell.effectDuration, spell.visualScale);
+            bool radialStudy=novaVfx && novaVfx.Release(transient,center,spell.radius,hitMask);
+            if(!radialStudy)
+                ShowEffect(spell.visual, center, Quaternion.identity, spell.effectDuration, spell.visualScale);
             var victims = new Dictionary<HealthComponent, Collider>();
             var bodies = new HashSet<Rigidbody>();
             var partitions = new Dictionary<RagdollTarget, int>();
@@ -151,7 +159,7 @@ namespace LumenariArena
                 float share = target ? partitions[target] : 1;
                 body.AddExplosionForce(spell.impulse / share, center, spell.radius, .25f, ForceMode.Impulse);
             }
-            PlayCast(center, 190f);
+            if(!radialStudy) PlayCast(center, 190f);
         }
 
         public void ToggleTraining()
@@ -187,6 +195,7 @@ namespace LumenariArena
         {
             novaReady = spearReady = dodgeReady = 0;
             DodgePlaying = false;
+            GetComponent<LumenariDashPresentation>()?.ResetVisuals();
             chargingEmitter = false;
             trainingEnabled = trainingEnabledOnStart;
             trainingTime = Time.time + trainingInterval;
@@ -203,6 +212,7 @@ namespace LumenariArena
         public void CancelMovementAction()
         {
             DodgePlaying = false;
+            GetComponent<LumenariDashPresentation>()?.ResetVisuals();
             playerHealth.ClearProtection();
             Interrupt();
         }

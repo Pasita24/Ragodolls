@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using LumenariArena.VisualDevelopment;
 using UnityEditor;
@@ -200,7 +200,7 @@ namespace LumenariArena
             EditorSceneManager.SaveScene(scene);
         }
 
-        private static AnimeShockwave Ring(Transform root,Material material,float radius,float duration,float strength,bool inward=false)
+        internal static AnimeShockwave Ring(Transform root,Material material,float radius,float duration,float strength,bool inward=false)
         {
             Transform shape=Node(root,"Broken ring ink");
             Mesh wave=Mesh(VD,"VD_Energy_Ring");
@@ -225,7 +225,7 @@ namespace LumenariArena
             var main=particle.main;main.loop=false;main.startLifetime=1.28f;
         }
 
-        private static void Vapor(Transform root,string label,Vector3 position,float size,bool sparse)
+        internal static void Vapor(Transform root,string label,Vector3 position,float size,bool sparse)
         {
             var source=Asset<GameObject>(VD+"Prefabs/VFX_Study_FrozenVapor_V3.prefab");
             var node=Node(root,label);
@@ -266,7 +266,7 @@ namespace LumenariArena
             emission.SetBursts(new[]{new ParticleSystem.Burst(.34f,5),new ParticleSystem.Burst(.58f,8)});
         }
 
-        private static ParticleSystem Particles(Transform node,short count,float life,float speed,float size,float angle,float when)
+        internal static ParticleSystem Particles(Transform node,short count,float life,float speed,float size,float angle,float when)
         {
             var fx=node.gameObject.AddComponent<ParticleSystem>();
             fx.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -290,7 +290,7 @@ namespace LumenariArena
             return fx;
         }
 
-        private static LightningPropagation Fork(Transform root,string label,Material material,int seed,float cadence,float gain)
+        internal static LightningPropagation Fork(Transform root,string label,Material material,int seed,float cadence,float gain)
         {
             var node=Node(root,label);
             var strokes=new[]{"Fork","Rupture"}.Select(n=>Mesh(VD,"VD_Lightning_"+n+"_Propagating")).ToArray();
@@ -310,10 +310,10 @@ namespace LumenariArena
             return mesh;
         }
 
-        private static Mesh Mesh(string folder,string name) =>
+        internal static Mesh Mesh(string folder,string name) =>
             AssetDatabase.LoadAllAssetsAtPath(folder+"Meshes/"+name+".obj").OfType<Mesh>().Single();
 
-        private static Material Ink(string name,string template,Color secondary,float opacity,float gloss,float threshold,float flow)
+        internal static Material Ink(string name,string template,Color secondary,float opacity,float gloss,float threshold,float flow)
         {
             var m=new Material(Asset<Material>(VD+"Materials/"+template+".mat"));
             m.SetColor("_SecondaryColor",secondary);
@@ -323,7 +323,7 @@ namespace LumenariArena
             return SaveMaterial(name,m);
         }
 
-        private static Material SaveMaterial(string name,Material scratch)
+        internal static Material SaveMaterial(string name,Material scratch)
         {
             string path=Spear+"Materials/"+name+".mat";
             var asset=Asset<Material>(path);
@@ -338,7 +338,7 @@ namespace LumenariArena
             return scratch;
         }
 
-        private static Transform Panel(Transform parent,string name,Mesh mesh,Material material,Vector3 position,Quaternion rotation,Vector3 scale)
+        internal static Transform Panel(Transform parent,string name,Mesh mesh,Material material,Vector3 position,Quaternion rotation,Vector3 scale)
         {
             Transform node=Node(parent,name);
             node.SetLocalPositionAndRotation(position,rotation);
@@ -349,21 +349,21 @@ namespace LumenariArena
             return node;
         }
 
-        private static Transform Node(Transform parent,string name)
+        internal static Transform Node(Transform parent,string name)
         {
             var child=new GameObject(name).transform;
             child.SetParent(parent,false);
             return child;
         }
 
-        private static Transform Clone(Transform original,Transform parent)
+        internal static Transform Clone(Transform original,Transform parent)
         {
             Transform copy=Object.Instantiate(original,parent,false);
             copy.name=original.name;
             return copy;
         }
 
-        private static GameObject NewPrefab(string folder,string name,Action<Transform> author)
+        internal static GameObject NewPrefab(string folder,string name,Action<Transform> author)
         {
             var root=new GameObject(name);
             try

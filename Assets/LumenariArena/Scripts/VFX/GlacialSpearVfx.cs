@@ -16,6 +16,31 @@ namespace LumenariArena
         [SerializeField] private bool useAnimeStudy;
         [SerializeField] private GameObject animeCharge;
         [SerializeField] private GlacialSpearBeamVfx animeBeam;
+        [SerializeField] private bool useVortexStudy;
+        [SerializeField] private GlacialSpearBeamVfx accelerationBeam;
+        [SerializeField] private GlacialSpearImpactVfx animeImpact;
+        [SerializeField] private bool useCinematicDetonation;
+        [SerializeField] private GlacialSpearBeamVfx detonationBeam;
+        [SerializeField] private GlacialSpearImpactVfx detonationImpact;
+        [SerializeField] private bool useGameFeelStudy;
+        [SerializeField] private GlacialSpearImpactVfx gameFeelImpact;
+        public bool UsesGameFeelStudy => useGameFeelStudy && useAnimeStudy && useVortexStudy &&
+            useCinematicDetonation && gameFeelImpact;
+
+        public void ConfigureGameFeelStudy(GlacialSpearImpactVfx effect)
+        {
+            gameFeelImpact=effect;useGameFeelStudy=true;
+        }
+
+        public void ConfigureDetonationStudy(GlacialSpearBeamVfx beam,GlacialSpearImpactVfx impact)
+        {
+            detonationBeam=beam;detonationImpact=impact;useCinematicDetonation=true;
+        }
+
+        public void ConfigureVortexStudy(GlacialSpearBeamVfx beam,GlacialSpearImpactVfx impact)
+        {
+            accelerationBeam=beam;animeImpact=impact;useVortexStudy=true;
+        }
         private GameObject charging, currentChargePrefab;
         private AnimeSpearCharge anime;
         private bool animeCast;
@@ -80,6 +105,7 @@ namespace LumenariArena
                 anime=charging.GetComponent<AnimeSpearCharge>();
             }
             Progress(0f);
+            if(UsesGameFeelStudy) MixStudyAudio(charging,true);
             charging.SetActive(true);
         }
 
@@ -101,7 +127,12 @@ namespace LumenariArena
 
         internal GlacialSpearBeamVfx Launch(Transform container, Vector3 origin, Quaternion rotation)
         {
-            var beam = Instantiate(animeCast ? animeBeam : cinematicCast ? cinematicBeam : beamPrefab, origin, rotation, container);
+            var selected=animeCast ? (useVortexStudy && accelerationBeam && animeImpact ? accelerationBeam : animeBeam) :
+                cinematicCast ? cinematicBeam : beamPrefab;
+            if(animeCast && useVortexStudy && useCinematicDetonation && detonationBeam && detonationImpact)
+                selected=detonationBeam;
+            var beam = Instantiate(selected, origin, rotation, container);
+            if(UsesGameFeelStudy) MixStudyAudio(beam.gameObject,false);
             if(cinematicCast)
             {
                 if(subject) subject.Pulse(origin,.88f);
@@ -112,11 +143,11 @@ namespace LumenariArena
             return beam;
         }
 
-        internal void Impact(Transform container, Collider surface, Vector3 point, Vector3 normal,bool cinematic)
+        internal void Impact(Transform container, Collider surface, Vector3 point, Vector3 normal,bool cinematic,bool revised=false,bool newDetonation=false)
         {
             if (normal.sqrMagnitude < .01f)
                 normal = Vector3.up;
-            var effect = Instantiate(cinematic && cinematicImpact ? cinematicImpact : impactPrefab,
+            var effect = Instantiate(newDetonation && UsesGameFeelStudy ? gameFeelImpact : newDetonation && detonationImpact ? detonationImpact : revised && animeImpact ? animeImpact : cinematic && cinematicImpact ? cinematicImpact : impactPrefab,
                 point + normal*.06f, Quaternion.LookRotation(normal), container);
             ImpactContact?.Invoke(point);
             effect.Place(surface, point, normal, p=>
@@ -125,6 +156,19 @@ namespace LumenariArena
                 Detonation?.Invoke(p);
             }, p=>IceEruption?.Invoke(p));
             Impacted?.Invoke(point);
+        }
+
+        private static void MixStudyAudio(GameObject stage,bool windup)
+        {
+            foreach(var voice in stage.GetComponentsInChildren<AudioSource>(true))
+            {
+                bool travelling=voice.name.Contains("Travel");
+                voice.volume=Mathf.Min(voice.volume,windup?.52f:travelling?.43f:.76f);
+                voice.spatialBlend=1f;
+                voice.minDistance=windup?2.35f:3f;
+                voice.maxDistance=travelling?22f:windup?16f:28f;
+                voice.priority=windup?114:travelling?128:88;
+            }
         }
 
         private void ClearSubject()

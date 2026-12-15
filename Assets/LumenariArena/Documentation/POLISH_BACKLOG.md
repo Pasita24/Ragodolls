@@ -61,3 +61,33 @@ El usuario aprobó la dirección del Blocking V7. El Spline V8 y el FBX de Glaci
 - **7C.2-R2A.2 · Revisión del usuario.** Hielo aprobado como base, con adaptación a Thronefall pendiente. Energía aprobada completamente. Electricidad aprobada como base, con ajustes menores reservados para su integración. Humo oscuro V2 rechazado y vapor V2 pendiente de mejora. Humo y vapor V3 esperan revisión artística. Revisar la definición durante la disipación, el volumen cenital del vapor y el coste GPU antes de evaluar integración.
 
 - **7C.2-R2B · Estado artístico.** Hielo, electricidad y humo volumétrico V3 aprobados como base. Energía aprobada completamente. Vapor V3 aprobado como secundario. La adaptación del hielo a Thronefall sigue pendiente. Revisar Charge, Beam V4 y las tres ondas en sus laboratorios, con énfasis en la lectura axial y la jerarquía entre núcleo y ondas. Reservar Cryo Vortex, detonación, grietas, erupción, Camera Shake y la integración en Arena para la siguiente revisión autorizada. Quedan pendientes GPU, overdraw y escucha espacial.
+
+- **7C.2-R2C · Glacial Spear.** R2B se acepta como base. Las dos ondas axiales V5 y Cryo Vortex V4 quedan para revisión en VFXLab. En Game Feel, evaluar la separación de ~0,45 s entre reacción física y detonación visual. R2D conserva pendientes detonación definitiva, humo de detonación, grietas, erupción, fragmentos y su integración. Camera Shake y Arena siguen pendientes de autorización.
+
+- **7C.2-R2D · Revisión artística.** R2C se acepta como base. Ondas con vapor, impacto cinematográfico y erupción R2D disponibles para revisión en VFXLab. Pendientes la mezcla de audio R2E, la medición GPU/overdraw y la revisión del encadenado desde gameplay. En Game Feel, evaluar el desfase de ~0,45 s entre el contacto físico y la detonación visual. Vincular por separado la sacudida breve a Release, el acento principal a Detonation y un impulso secundario a IceEruption. La integración en Arena queda pendiente de aprobación.
+
+- **7C.2-R2E · Dirección artística.** Arthur Munoz y su trabajo de animación en *No Rest for the Wicked — FrostMage* son la referencia principal para futuras animaciones de combate. Conservar Frieren para magia, Dragon Ball para potencia energética, Thronefall para sombreado del personaje y Anime Real-Time VFX con materiales semirrealistas como dirección general. Estudiar anticipación, asimetría, transferencia de peso, arcos del báculo y respuesta del suelo, usando las observaciones del usuario para 4–7 s y ~8,5–9 s. La referencia pública se localizó sin una reproducción verificada del clip exacto. [Referencia pública de FrostMage](https://www.sotwe.com/hashtag/classsystem).
+- **Reutilización y Game Feel.** Probar el perfil radial de Ground Shatter para Frost Nova y adaptar Directional y Landing a futuros impactos descendentes. Quedan pendientes la escucha espacial, GPU/overdraw y la decisión sobre los 0,45 s entre contacto y detonación. R2E conserva el daño físico en contacto.
+
+- **7C.3 · Frost Nova visual V2.** Disponible para revisión en VFXLab. Conservar Q terrestre y el contacto original. Arena conserva la presentación previa hasta la aprobación. Después de esta revisión, reutilizar **Ground Shatter** en el impacto del descenso rápido mediante un perfil de aterrizaje, con área compacta y fragmentación puramente visual. Quedan pendientes la escucha espacial y la medición GPU.
+
+## 7C.4A · Pendientes tras Dash V2
+
+- Iluminación de Frost Nova. Reforzar progresivamente la luz de concentración durante la elevación del báculo. Revisar el rostro, brazos, mangas y entorno, conservando la lectura de las poses y el contraste.
+- Revisar Dash V2 a velocidad normal y reducida. Inspeccionar báculo, túnica y capa desde frente y costado en direcciones opuestas y diagonales. Activar en Arena tras aprobación.
+- Para descenso rápido, retomar Ground Shatter en la revisión correspondiente.
+
+## 7C.4B · Próxima revisión de Dash
+
+- La esquiva debe representar propulsión mágica gélida. El báculo canaliza la energía y una acción corporal justifica el impulso.
+- La pose debe comunicar intención, liberación, aceleración y recuperación. La dirección del impulso mágico debe corresponder al desplazamiento.
+- Conservar la respuesta inmediata de los controles y los VFX de Dash V2 aprobados. Arthur Munoz sigue siendo el referente principal de animación de combate. La animación V2 queda como base provisional.
+
+## 7C.5 · Aplazamientos acordados
+
+- Fast Flight aprobado como base. Revisar después el humo residual y su disipación.
+- Desarrollar en otra revisión la acción corporal y la propulsión mágica gélida del Dash, con el báculo como canalizador y respuesta inmediata de los controles.
+- 7C.4C se aplaza. Retomar descenso rápido y aterrizaje con Ground Shatter sin cambiar el movimiento físico.
+- Mejorar la iluminación del báculo durante la elevación y carga de Frost Nova en la fase de iluminación.
+- Arthur Munoz sigue como referencia principal de animación de combate. Se mantienen Thronefall para el lenguaje del personaje, Frieren para magia y Anime Real-Time VFX para energía.
+- La disolución cian del jugador queda preparada en el material. Revisar su presentación durante derrota y reinicio antes de conectarla.

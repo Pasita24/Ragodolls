@@ -60,6 +60,7 @@ namespace LumenariArena
         private float deadline, nextSpawn, castUntil, cleanupAt;
         private bool started;
         private int lastSpawn = -1;
+        private UmbraMaterialStudy materialStudy;
         private WaveDefinition Current => waves[CurrentWave - 1];
 
         public void Configure(LumenariCombat encounter, HealthComponent health, Transform body, Collider ground,
@@ -71,6 +72,7 @@ namespace LumenariArena
 
         private void OnEnable()
         {
+            materialStudy = GetComponent<UmbraMaterialStudy>();
             player.Died += OnPlayerDeath;
             combat.CombatReset += OnCombatReset;
         }
@@ -229,6 +231,7 @@ namespace LumenariArena
         {
             Vector3 facing = Vector3.ProjectOnPlane(player.transform.position - position, Vector3.up);
             var enemy = Instantiate(Current.prefab, position, Quaternion.LookRotation(facing), transform);
+            if (materialStudy && materialStudy.isActiveAndEnabled) materialStudy.Paint(enemy.transform);
             enemy.Initialize(player, playerBody, combat, resetWithCombat: false);
             enemy.ConfigureWave(Current.health, Current.damage, Current.projectileSpeed, Current.attackInterval,
                 detectionRange, attackRange);
@@ -259,6 +262,8 @@ namespace LumenariArena
             {
                 var corpse = corpses[i];
                 float age = Time.time - corpse.DiedAt;
+                if (materialStudy && materialStudy.isActiveAndEnabled && corpse.Enemy && age >= minimumCorpseAge)
+                    materialStudy.PreviewCleanup(corpse.Enemy.transform,corpseLifetime-age);
                 if (!corpse.Enemy || ((age >= corpseLifetime || corpses.Count > corpseBudget) &&
                     age >= minimumCorpseAge && IsSettled(corpse)))
                 {

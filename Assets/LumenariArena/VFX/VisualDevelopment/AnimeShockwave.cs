@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace LumenariArena.VisualDevelopment
 {
@@ -7,6 +7,11 @@ namespace LumenariArena.VisualDevelopment
         [SerializeField] private Transform geometry;
         [SerializeField] private Renderer[] layers;
         [SerializeField, Min(.01f)] private float radius=1.65f;
+        [SerializeField, Min(0)] private float initialRadius;
+        [SerializeField, Min(.01f)] private float expansionSpeed=1f;
+        [SerializeField, Min(0)] private float residualLifetime;
+        public float Duration => duration;
+        public float TotalLifetime => Mathf.Max(duration,residualLifetime);
         [SerializeField, Min(.01f)] private float duration=.28f;
         [SerializeField, Range(.1f,2f)] private float width=1;
         [SerializeField, Range(0,3)] private float intensity=1;
@@ -53,7 +58,9 @@ namespace LumenariArena.VisualDevelopment
             float t=Mathf.Clamp01(age/duration);
             geometry.localPosition=restPosition+Vector3.forward*surfaceOffset;
             float phase=contracting?1-t:t;
-            geometry.localScale=restScale*(radius*Mathf.Max(.02f,expansion.Evaluate(phase)));
+            float clock=1-Mathf.Pow(1-phase,Mathf.Max(.01f,expansionSpeed));
+            float radial=Mathf.LerpUnclamped(initialRadius,radius,expansion.Evaluate(clock));
+            geometry.localScale=restScale*Mathf.Max(.02f,radial);
             float w=Mathf.Clamp01(width*widthOverLifetime.Evaluate(t));
             foreach(Renderer layer in layers)
             {

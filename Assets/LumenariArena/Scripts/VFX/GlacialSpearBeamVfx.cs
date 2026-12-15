@@ -11,7 +11,11 @@ namespace LumenariArena
             new Keyframe(0,.7f), new Keyframe(.075f,1.25f), new Keyframe(.21f,1), new Keyframe(1,.76f));
         public bool Cinematic => cinematic;
         [SerializeField] private bool cinematic;
+        [SerializeField] private bool cinematicDetonation;
+        public bool CinematicDetonation => cinematicDetonation;
         private AnimeSpearSpan span;
+        private SpearAccelerationWaves waves;
+        public bool HasAccelerationWaves => waves;
         private Vector3 origin;
         private float launched;
 
@@ -25,6 +29,8 @@ namespace LumenariArena
         {
             span = GetComponent<AnimeSpearSpan>();
             origin = start;
+            waves=GetComponent<SpearAccelerationWaves>();
+            if(waves) waves.Begin(start,transform.rotation,transform.parent);
             launched = Time.time;
             body.localScale = new Vector3(1f,1f,0f);
             if(span)
@@ -38,6 +44,7 @@ namespace LumenariArena
 
         internal void FinishVisual(Vector3 front)
         {
+            if(waves) waves.Advance(front);
             if(!span || !body) return;
             span.Persist(body,front,origin,transform.forward,VisualWidth());
             body=null;
@@ -52,6 +59,7 @@ namespace LumenariArena
         private void LateUpdate()
         {
             if(!body) return;
+            if(waves) waves.Advance(transform.position);
             float length = span ? span.Length(origin,transform.position,transform.forward) :
                 Mathf.Clamp(Vector3.Dot(transform.position-origin,transform.forward), 0, maximumLength);
             float width = VisualWidth();

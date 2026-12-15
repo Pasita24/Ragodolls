@@ -19,6 +19,7 @@ namespace LumenariArena
         private Transform transient;
         private IceBoltVfx iceBoltVfx;
         private GlacialSpearVfx glacialSpearVfx;
+        private FrostNovaVfx novaVfx;
         private SpellDefinition active;
         private float releaseAt, endAt, iceReady, layerWeight;
         private bool released;
@@ -72,6 +73,7 @@ namespace LumenariArena
             transient.SetParent(transform.root.parent, false);
             iceBoltVfx = GetComponent<IceBoltVfx>();
             glacialSpearVfx = GetComponent<GlacialSpearVfx>();
+            novaVfx=GetComponent<FrostNovaVfx>();
             InitializeTraining();
         }
 
@@ -110,6 +112,8 @@ namespace LumenariArena
             charge.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             if (UsesLayeredIceBolt(spell))
                 iceBoltVfx.Begin(spellOrigin);
+            else if (spell==frostNova && novaVfx && novaVfx.UsesNovaV2)
+                novaVfx.Begin(spellOrigin);
             else if (UsesFrozenSpear(spell))
                 glacialSpearVfx.Begin(spellOrigin);
             else
@@ -189,12 +193,14 @@ namespace LumenariArena
                     iceBoltVfx.StopCharge();
                 if (glacialSpearVfx)
                     glacialSpearVfx.StopCharge();
+                if(novaVfx)novaVfx.Stop();
                 Release(active);
             }
 
             if (active && released && Time.time >= endAt)
                 active = null;
 
+            if(InWindup && active==frostNova && novaVfx)novaVfx.Progress(VisualCastPhase/.55f);
             if (InWindup && UsesLayeredIceBolt(active))
                 iceBoltVfx.SetFormation(VisualCastPhase);
             if (InWindup && UsesFrozenSpear(active))
@@ -275,7 +281,7 @@ namespace LumenariArena
         {
             if (frozenBeam && glacialSpearVfx)
             {
-                glacialSpearVfx.Impact(transient, surface, point, normal, frozenBeam.Cinematic);
+                glacialSpearVfx.Impact(transient, surface, point, normal, frozenBeam.Cinematic,frozenBeam.HasAccelerationWaves,frozenBeam.CinematicDetonation);
                 return;
             }
 
@@ -356,6 +362,7 @@ namespace LumenariArena
                 iceBoltVfx.StopCharge();
             if (glacialSpearVfx)
                 glacialSpearVfx.StopCharge();
+            if(novaVfx)novaVfx.Stop();
             if (iceBoltChargeGem)
                 iceBoltChargeGem.gameObject.SetActive(false);
             charge.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
