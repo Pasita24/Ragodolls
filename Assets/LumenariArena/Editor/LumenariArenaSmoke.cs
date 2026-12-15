@@ -58,6 +58,18 @@ namespace LumenariArena
                 var first = Alive()[0];
                 Vector3 near = player.transform.position + new Vector3(0, .05f, 8);
                 Teleport(first.GetComponent<CharacterController>(), near);
+                var lockOn = player.GetComponent<LumenariLockOn>();
+                var view = Camera.main.transform;
+                var viewPosition = view.position;
+                var viewRotation = view.rotation;
+                view.position = player.transform.position + new Vector3(.65f,1.6f,-3f);
+                view.LookAt(first.AimTarget.position);
+                Physics.SyncTransforms();
+                lockOn.Toggle();
+                Check(lockOn.Selected && lockOn.Selected.GetComponent<RagdollTarget>().Method == RagdollTarget.Technique.Standard,
+                    "Lock-on selects the Standard variant");
+                lockOn.Clear();
+                view.SetPositionAndRotation(viewPosition,viewRotation);
                 for (int i = 0; i < 20 && health.Current == 100; i++)
                     yield return .14f;
                 Check(health.Current < 100 && first.ShotsFired > 0, "Arena enemy fires and deals configured damage on ground");
@@ -115,6 +127,8 @@ namespace LumenariArena
                 Keys();
 
                 int cumulative = 0;
+                int[][] lineup = { new[] {3,0,0,0}, new[] {3,2,0,0}, new[] {3,2,2,0},
+                    new[] {3,2,2,2}, new[] {3,3,3,3} };
                 for (int wave = 1; wave <= totals.Length; wave++)
                 {
                     for (int i = 0; i < 50 && (arena.CurrentWave != wave || arena.Alive < caps[wave - 1]); i++)
@@ -126,16 +140,21 @@ namespace LumenariArena
                     yield return .32f;
                     Check(arena.TotalSpawned == before && arena.CurrentWave == wave, $"Wave {wave} waits at the live cap");
                     int quota = totals[wave - 1];
+                    var observed = new int[4];
                     for (int step = 0; step < 80 && arena.Eliminated < quota; step++)
                     {
                         var victims = Alive();
                         Check(arena.Alive <= caps[wave - 1] && arena.CurrentWave == wave, $"Wave {wave} stays in bounds");
                         foreach (var enemy in victims)
+                        {
+                            observed[(int)enemy.GetComponent<RagdollTarget>().Method]++;
                             enemy.Health.Defeat();
+                        }
                         if (arena.Eliminated < quota)
                             yield return .22f;
                     }
                     cumulative += quota;
+                    Check(observed.SequenceEqual(lineup[wave-1]),$"Wave {wave} spawns its configured physical variants");
                     yield return .06f;
                     Check(arena.Pending == 0 && arena.Alive == 0 && arena.TotalSpawned == cumulative &&
                         arena.State == (wave == 5 ? ArenaWaveManager.EncounterState.Victory :

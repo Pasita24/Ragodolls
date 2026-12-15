@@ -71,7 +71,18 @@ namespace LumenariArena
             var body = collider.attachedRigidbody;
             var health = collider.GetComponentInParent<HealthComponent>();
             if (health)
-                health.Apply(new DamageInfo(damage, point, direction, spell.impulse, spell.reaction, body));
+            {
+                var ragdoll = health.GetComponent<RagdollTarget>();
+                bool spearBurst = ragdoll && lab.IsGlacialSpear(spell) &&
+                    ragdoll.Method == RagdollTarget.Technique.Explosion && (health.IsDead || damage >= health.Current);
+                if (health.IsDead && ragdoll)
+                {
+                    if (spearBurst) ragdoll.ReceiveSpearBurst(point+normal*.3f,spell.impulse);
+                    else ragdoll.ReceiveCorpseImpact(point,direction*spell.impulse,spell.reaction==ImpactReaction.Strong);
+                }
+                else if (health.Apply(new DamageInfo(damage,point,direction,spell.impulse,spell.reaction,body,spearBurst)) && spearBurst)
+                    ragdoll.ReceiveSpearBurst(point+normal*.3f,spell.impulse);
+            }
             else if (body && !body.isKinematic)
                 body.AddForceAtPosition(direction * spell.impulse, point, ForceMode.Impulse);
             if (frozenBeam) frozenBeam.FinishVisual(projectileFront);

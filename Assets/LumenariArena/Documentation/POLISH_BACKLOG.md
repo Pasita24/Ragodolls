@@ -91,3 +91,9 @@ El usuario aprobó la dirección del Blocking V7. El Spline V8 y el FBX de Glaci
 - Mejorar la iluminación del báculo durante la elevación y carga de Frost Nova en la fase de iluminación.
 - Arthur Munoz sigue como referencia principal de animación de combate. Se mantienen Thronefall para el lenguaje del personaje, Frieren para magia y Anime Real-Time VFX para energía.
 - La disolución cian del jugador queda preparada en el material. Revisar su presentación durante derrota y reinicio antes de conectarla.
+
+## Entrega urgente 1/3 · Ragdolls de enemigos
+
+- Los cuatro prefabs y la mezcla de Arena quedan integrados. Para la presentación, abrir Lumenari_RagdollEnemyLab y usar Ice Bolt sobre Partial, Glacial Spear letal sobre Breakable, y Frost Nova cerca de Explosion. R restablece los cuatro maniquíes y sus articulaciones.
+- El movimiento vivo de Umbra sigue siendo procedural. Si se planifica un Animator compatible para el maniquí, conservar la desactivación al pasar a física.
+- Partial se limita al antebrazo más cercano. Si se amplía a hombro o torso, revisar articulaciones con el CharacterController en locomoción antes de habilitar múltiples regiones.

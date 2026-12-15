@@ -3317,6 +3317,10 @@ MonoBehaviour:
   - {fileID: 436218309}
   waves:
   - prefab: {fileID: 6837718711597745339, guid: 7fbceb0b4b35590449672b7f517bfa45, type: 3}
+    lineup:
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
     total: 3
     concurrent: 3
     health: 45
@@ -3326,6 +3330,12 @@ MonoBehaviour:
     attackInterval: 2.8
     intermission: 4
   - prefab: {fileID: 6837718711597745339, guid: 7fbceb0b4b35590449672b7f517bfa45, type: 3}
+    lineup:
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
+    - {fileID: 1242108129010759199, guid: 76ef6d1e845a1084e94c90dc3dc4f6af, type: 3}
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
+    - {fileID: 1242108129010759199, guid: 76ef6d1e845a1084e94c90dc3dc4f6af, type: 3}
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
     total: 5
     concurrent: 4
     health: 50
@@ -3335,6 +3345,14 @@ MonoBehaviour:
     attackInterval: 2.6
     intermission: 4
   - prefab: {fileID: 6837718711597745339, guid: 7fbceb0b4b35590449672b7f517bfa45, type: 3}
+    lineup:
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
+    - {fileID: 1242108129010759199, guid: 76ef6d1e845a1084e94c90dc3dc4f6af, type: 3}
+    - {fileID: 5027650519144995832, guid: 7ae68217fdba7884dbd1a0ba4f893001, type: 3}
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
+    - {fileID: 1242108129010759199, guid: 76ef6d1e845a1084e94c90dc3dc4f6af, type: 3}
+    - {fileID: 5027650519144995832, guid: 7ae68217fdba7884dbd1a0ba4f893001, type: 3}
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
     total: 7
     concurrent: 5
     health: 55
@@ -3344,6 +3362,16 @@ MonoBehaviour:
     attackInterval: 2.4
     intermission: 4
   - prefab: {fileID: 6837718711597745339, guid: 7fbceb0b4b35590449672b7f517bfa45, type: 3}
+    lineup:
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
+    - {fileID: 1242108129010759199, guid: 76ef6d1e845a1084e94c90dc3dc4f6af, type: 3}
+    - {fileID: 5027650519144995832, guid: 7ae68217fdba7884dbd1a0ba4f893001, type: 3}
+    - {fileID: 2544251758306635706, guid: 1e605a5999b02ef459e1de4b3c6d8150, type: 3}
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
+    - {fileID: 1242108129010759199, guid: 76ef6d1e845a1084e94c90dc3dc4f6af, type: 3}
+    - {fileID: 5027650519144995832, guid: 7ae68217fdba7884dbd1a0ba4f893001, type: 3}
+    - {fileID: 2544251758306635706, guid: 1e605a5999b02ef459e1de4b3c6d8150, type: 3}
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
     total: 9
     concurrent: 6
     health: 60
@@ -3353,6 +3381,19 @@ MonoBehaviour:
     attackInterval: 2.2
     intermission: 4
   - prefab: {fileID: 6837718711597745339, guid: 7fbceb0b4b35590449672b7f517bfa45, type: 3}
+    lineup:
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
+    - {fileID: 1242108129010759199, guid: 76ef6d1e845a1084e94c90dc3dc4f6af, type: 3}
+    - {fileID: 5027650519144995832, guid: 7ae68217fdba7884dbd1a0ba4f893001, type: 3}
+    - {fileID: 2544251758306635706, guid: 1e605a5999b02ef459e1de4b3c6d8150, type: 3}
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
+    - {fileID: 1242108129010759199, guid: 76ef6d1e845a1084e94c90dc3dc4f6af, type: 3}
+    - {fileID: 5027650519144995832, guid: 7ae68217fdba7884dbd1a0ba4f893001, type: 3}
+    - {fileID: 2544251758306635706, guid: 1e605a5999b02ef459e1de4b3c6d8150, type: 3}
+    - {fileID: 1045460317572570604, guid: 00984d7aaa91d24468955a09a6aff58b, type: 3}
+    - {fileID: 1242108129010759199, guid: 76ef6d1e845a1084e94c90dc3dc4f6af, type: 3}
+    - {fileID: 5027650519144995832, guid: 7ae68217fdba7884dbd1a0ba4f893001, type: 3}
+    - {fileID: 2544251758306635706, guid: 1e605a5999b02ef459e1de4b3c6d8150, type: 3}
     total: 12
     concurrent: 8
     health: 60

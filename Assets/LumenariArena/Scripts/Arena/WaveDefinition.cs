@@ -7,6 +7,8 @@ namespace LumenariArena
     public sealed class WaveDefinition
     {
         public EnemyAI prefab;
+        public EnemyAI[] lineup;
+        public EnemyAI PrefabFor(int index) => lineup != null && index < lineup.Length && lineup[index] ? lineup[index] : prefab;
         [Min(1)] public int total = 3;
         [Min(1)] public int concurrent = 3;
         [Min(1)] public float health = 45;

@@ -345,7 +345,6 @@ namespace LumenariArena
         private void OnDeath(DamageInfo hit)
         {
             ShowCharge(false);
-            ResetPose();
             motor.enabled = false;
             State = EnemyState.Dead;
         }

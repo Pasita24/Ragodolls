@@ -63,6 +63,8 @@ namespace LumenariArena
         private UmbraMaterialStudy materialStudy;
         private WaveDefinition Current => waves[CurrentWave - 1];
 
+        public void ConfigureLineup(int waveIndex,EnemyAI[] lineup) => waves[waveIndex].lineup = lineup;
+
         public void Configure(LumenariCombat encounter, HealthComponent health, Transform body, Collider ground,
             Transform[] points, WaveDefinition[] definitions, ParticleSystem warning, ParticleSystem signal)
         {
@@ -230,7 +232,7 @@ namespace LumenariArena
         private void SpawnEnemy(Vector3 position)
         {
             Vector3 facing = Vector3.ProjectOnPlane(player.transform.position - position, Vector3.up);
-            var enemy = Instantiate(Current.prefab, position, Quaternion.LookRotation(facing), transform);
+            var enemy = Instantiate(Current.PrefabFor(Current.total - Pending), position, Quaternion.LookRotation(facing), transform);
             if (materialStudy && materialStudy.isActiveAndEnabled) materialStudy.Paint(enemy.transform);
             enemy.Initialize(player, playerBody, combat, resetWithCombat: false);
             enemy.ConfigureWave(Current.health, Current.damage, Current.projectileSpeed, Current.attackInterval,

@@ -34,6 +34,7 @@ namespace LumenariArena
 
         public bool DodgePlaying { get; private set; }
         public HealthComponent Health => playerHealth;
+        internal bool IsGlacialSpear(SpellDefinition spell) => spell == glacialSpear;
         [SerializeField] private LumenariPlayerController groundedNovaMotor;
         private bool NovaGroundAllowed => !groundedNovaMotor || groundedNovaMotor.CanCastGroundNova;
         public void RequireGroundForNova(LumenariPlayerController motor) => groundedNovaMotor = motor;
@@ -139,7 +140,10 @@ namespace LumenariArena
                 pair.Key.Apply(new DamageInfo(spell.damage, point, (point - center).normalized,
                     spell.impulse, spell.reaction, radial: true));
                 if (pair.Key.TryGetComponent<RagdollTarget>(out var ragdoll))
+                {
+                    ragdoll.ArmBreakable();
                     ragdoll.CollectDynamicBodies(bodies);
+                }
             }
 
             foreach (var body in bodies)
@@ -157,7 +161,8 @@ namespace LumenariArena
                     continue;
                 var target = body.GetComponentInParent<RagdollTarget>();
                 float share = target ? partitions[target] : 1;
-                body.AddExplosionForce(spell.impulse / share, center, spell.radius, .25f, ForceMode.Impulse);
+                if (target) target.ApplyRadialImpulse(body,center,spell.radius,spell.impulse/share);
+                else body.AddExplosionForce(spell.impulse,center,spell.radius,.25f,ForceMode.Impulse);
             }
             if(!radialStudy) PlayCast(center, 190f);
         }
